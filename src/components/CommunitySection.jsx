@@ -1,10 +1,14 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Users, Calendar, Clock, Wallet, Check, UserPlus, Flag, PenLine, MapPinned, UserCheck, Mountain } from 'lucide-react';
+import { User, PenLine, MapPinned, UserCheck, Mountain } from 'lucide-react';
+import CardMap from './CardMap';
+import { WeatherPill } from './app/AppUi';
+import { APP } from '../utils/appTheme';
+import { TRAILS } from '../utils/trails';
 import Reveal, { EASE } from './Reveal';
 import { COMMUNITY_HIKES, TRAIL_DIFFICULTIES } from '../data/veredaData';
 import { DIFFICULTY_COLORS } from '../utils/geo';
-import { formatDistance, formatElevation } from '../utils/units';
+import { formatDistance, formatElevation, formatTemp } from '../utils/units';
 
 const STEPS = [
   { icon: PenLine, title: 'Host an activity', body: 'Set the date, difficulty, slots, fees, and weather policy.' },
@@ -12,15 +16,6 @@ const STEPS = [
   { icon: UserCheck, title: 'Approve joiners', body: 'Review join requests and keep your group list tidy.' },
   { icon: Mountain, title: 'Hike together', body: 'Everyone follows the same verified route on the day.' },
 ];
-
-function initials(name) {
-  return name
-    .split(' ')
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join('');
-}
 
 export default function CommunitySection({ unitSystem = 'metric' }) {
   const [difficulty, setDifficulty] = useState('All');
@@ -94,8 +89,13 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
           <AnimatePresence mode="popLayout" initial={false}>
             {hikes.map((hike, idx) => {
               const pending = pendingIds.includes(hike.id);
-              const color = DIFFICULTY_COLORS[hike.difficulty];
-              const joined = hike.currentParticipants + (pending ? 1 : 0);
+              const trail = TRAILS.find((t) => t.id === hike.trailId) || TRAILS[0];
+              const diffColor = DIFFICULTY_COLORS[hike.difficulty];
+              const btn = hike.isHostedByMe
+                ? { label: 'Manage', bg: APP.pill }
+                : pending
+                  ? { label: 'Cancel Request', bg: APP.red }
+                  : { label: 'Join', bg: APP.green };
               return (
                 <motion.article
                   key={hike.id}
@@ -106,100 +106,63 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
                   viewport={{ once: true, margin: '-60px' }}
                   transition={{ duration: 0.5, delay: idx * 0.08, ease: EASE }}
                   whileHover={{ y: -6 }}
-                  className="group relative rounded-[28px] border border-white/[0.07] bg-[#161718] p-6 flex flex-col justify-between gap-5 hover:border-vereda-lime/30 transition-colors"
+                  className="rounded-[24px] p-3"
+                  style={{ background: APP.card }}
                 >
-                  <div className="space-y-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full" style={{ color, backgroundColor: `${color}1f` }}>
-                        {hike.difficulty} · {hike.activityType}
-                      </span>
-                      <span className="text-[11px] font-semibold text-vereda-lime">{hike.status}</span>
-                    </div>
-                    <div>
-                      <h3 className="text-lg font-bold text-white leading-snug">{hike.title}</h3>
-                      <p className="text-xs text-neutral-400 mt-1">
-                        Organized by <span className="text-neutral-200">{hike.hostName}</span>
-                      </p>
-                    </div>
-                    <div className="space-y-2 text-xs text-neutral-300">
-                      {[
-                        [MapPin, `Assembly: ${hike.assemblyPoint}`],
-                        [Flag, `Jump-off: ${hike.jumpOffPoint}`],
-                        [Calendar, `${hike.date} · ${hike.assemblyTime}`],
-                        [Wallet, hike.fees],
-                      ].map(([Icon, text]) => (
-                        <p key={text} className="flex items-center gap-2">
-                          <Icon className="h-3.5 w-3.5 text-vereda-lime shrink-0" />
-                          <span className="truncate">{text}</span>
-                        </p>
-                      ))}
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 rounded-2xl bg-white/[0.03] border border-white/5 p-3 text-center text-[11px] tabular-nums">
-                      <div>
-                        <p className="font-bold text-white">{formatDistance(hike.distanceKm, unitSystem)}</p>
-                        <p className="text-neutral-500">Distance</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-white">{formatElevation(hike.elevationGainM, unitSystem)}</p>
-                        <p className="text-neutral-500">Elev. gain</p>
-                      </div>
-                      <div>
-                        <p className="font-bold text-white inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-vereda-lime" />
-                          {hike.estimatedTime}
-                        </p>
-                        <p className="text-neutral-500">Est. time</p>
-                      </div>
-                    </div>
+                  {/* Same layout as the app's community hike card. */}
+                  <div className="relative h-[180px] overflow-hidden rounded-2xl bg-neutral-700">
+                    <CardMap trail={trail} />
+                    <span className="absolute left-3 top-3">
+                      <WeatherPill temp={formatTemp(trail.tempC, unitSystem)} condition={trail.condition} scale={0.9} />
+                    </span>
+                    <span
+                      className="absolute right-3 top-3 rounded-full px-4 py-2 text-[14px] font-bold"
+                      style={{ background: APP.pill, color: hike.status === 'Open' ? APP.green : APP.red }}
+                    >
+                      {hike.status}
+                    </span>
                   </div>
 
-                  <div className="space-y-3 pt-3 border-t border-white/5">
-                    <div className="flex items-center justify-between text-xs text-neutral-300 tabular-nums">
-                      <span className="inline-flex items-center gap-1.5">
-                        <Users className="h-3.5 w-3.5 text-vereda-lime" />
-                        {joined}/{hike.maxParticipants} joined
-                      </span>
-                      <div className="flex -space-x-2">
-                        {[hike.hostName, 'A B', 'C D'].map((n, i) => (
-                          <span
-                            key={i}
-                            className="h-6 w-6 rounded-full border-2 border-[#161718] text-[9px] font-bold flex items-center justify-center text-black"
-                            style={{ background: ['#A8D17A', '#F2A541', '#7CC4E8'][i] }}
-                          >
-                            {i === 0 ? initials(n) : ''}
-                          </span>
-                        ))}
+                  <div className="px-1 pt-4 pb-1">
+                    <div className="flex items-start gap-2">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="truncate text-[18px] font-bold text-white">{hike.title}</h3>
+                        <p className="mt-1 truncate text-[13px]" style={{ color: APP.muted }}>
+                          {hike.location}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-1.5">
+                        <div className="flex -space-x-2">
+                          {['#8D6E63', '#5D7A44', '#78909C'].map((c, i) => (
+                            <span
+                              key={c}
+                              className="flex h-6 w-6 items-center justify-center rounded-full border-2 text-white"
+                              style={{ background: c, borderColor: APP.card, zIndex: 3 - i }}
+                            >
+                              <User className="h-3.5 w-3.5" />
+                            </span>
+                          ))}
+                        </div>
+                        <span className="text-xs font-medium tabular-nums" style={{ color: '#E0E0E0' }}>
+                          {hike.currentParticipants + (pending ? 1 : 0)}/{hike.maxParticipants} Joined
+                        </span>
                       </div>
                     </div>
-                    <div className="h-1.5 rounded-full bg-white/10 overflow-hidden">
-                      <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-vereda-green to-vereda-lime"
-                        initial={{ width: 0 }}
-                        whileInView={{ width: `${(joined / hike.maxParticipants) * 100}%` }}
-                        animate={{ width: `${(joined / hike.maxParticipants) * 100}%` }}
-                        viewport={{ once: true }}
-                        transition={{ duration: 1, ease: EASE }}
-                      />
-                    </div>
+                    <p className="mt-2 flex items-center gap-1.5 truncate text-xs font-medium" style={{ color: APP.muted }}>
+                      <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: diffColor }} />
+                      {hike.difficulty} • {formatDistance(hike.distanceKm, unitSystem)} • {formatElevation(hike.elevationGainM, unitSystem)} • {hike.estimatedTime}
+                    </p>
+                    <p className="mt-2 truncate text-xs" style={{ color: APP.muted }}>
+                      {hike.date} · {hike.assemblyTime} · {hike.fees}
+                    </p>
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.97 }}
-                      onClick={() => toggleJoin(hike.id)}
-                      className={`w-full inline-flex items-center justify-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-semibold transition-colors ${
-                        pending
-                          ? 'border border-vereda-lime/60 text-vereda-lime bg-transparent'
-                          : 'bg-vereda-green hover:bg-vereda-greenHover text-white'
-                      }`}
+                      onClick={() => !hike.isHostedByMe && toggleJoin(hike.id)}
+                      className="mt-4 flex h-12 w-full items-center justify-center rounded-2xl text-[15px] font-bold text-white transition-colors"
+                      style={{ background: btn.bg }}
                     >
-                      {pending ? (
-                        <>
-                          <Check className="h-3.5 w-3.5" /> Request sent
-                        </>
-                      ) : (
-                        <>
-                          <UserPlus className="h-3.5 w-3.5" /> Request to join
-                        </>
-                      )}
+                      {btn.label}
                     </motion.button>
                   </div>
                 </motion.article>

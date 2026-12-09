@@ -105,38 +105,38 @@ export const EXPLORE_TRAILS = [
 export const NAVIGATION_TABS = [
   {
     id: 'telemetry',
-    label: 'Live Telemetry',
-    heading: 'Expandable Live Metrics & Dual Activity Modes',
+    label: 'Navigate',
+    heading: 'Live metrics on a 3D trail map',
     description:
-      'Record Hike and Trail Run sessions in the foreground or background with real-time Haversine distance, DEM elevation gain, current elevation, velocity, and user-weight MET calories.',
+      'Pick a verified route and tap Start. Your track is drawn in blue over the green guide route while time, distance, and elevation gain update live.',
     bullets: [
-      'Collapsed and full-screen MetricsPanel with live pause and resume banner',
-      'Switch between Hike and Trail Run activity profiles anytime before starting',
-      'Automatic post-activity DEM elevation refinement for smooth climb stats',
+      'Expand the metrics card to see calories, pace, elevation, ETA, and distance remaining',
+      'The trail elevation profile shows exactly where the climbs are',
+      'Save the recording as a Hike or Trail Run when you finish',
     ],
   },
   {
     id: 'safety',
-    label: 'Safety & Map Controls',
-    heading: 'Built-In Safeguards for Remote Mountain Trails',
+    label: 'Safety',
+    heading: 'Warnings before you get lost',
     description:
-      'Switch between Standard, Satellite, and Hybrid maps in 2D or 3D terrain pitch, load switchable exit loops, and stay protected with automated trail safety controls.',
+      'If you stray more than 50 m from the route, Vereda warns you on screen and, if you turn on Voice Alerts, out loud too.',
     bullets: [
-      'Trailhead proximity check warns if you start far from the verified route',
-      '50-meter off-route visual banner with spoken Text-to-Speech (TTS) alerts',
-      'Keep Screen Awake and idle Auto-Pause to protect moving time accuracy',
+      '"Whoa there, explorer!" warns you when you start far from the trailhead',
+      'Keep Screen Awake and Auto-Pause in Recording settings',
+      'The SOS button sends your exact coordinates by SMS or share sheet',
     ],
   },
   {
     id: 'playback',
-    label: '3D Playback & Share',
-    heading: 'Replay Your Trek in 3D & Export 9:16 Stories',
+    label: '3D Playback',
+    heading: 'Replay your hike in 3D',
     description:
-      'Cinematically swoop into 3D satellite route playback with timeline scrubbing and 1x/2x speeds, then generate transparent GPX overlays and metrics cards for Facebook and Instagram Stories.',
+      'Watch your saved route play back over 3D satellite terrain, scrub the timeline, and switch between 1x and 2x speed.',
     bullets: [
-      'Animated 3D satellite replay with interactive timeline scrubber (1x / 2x)',
-      'Cloud-archived activity logs with Everyone, Followers, or Only Me visibility',
-      '9:16 visual story cards for routes, metrics grids, trail photos, and 40 badges',
+      'Time, distance, and elevation gain follow the replay',
+      'Share your activity or badges as 9:16 story images',
+      'Choose who sees each activity: Everyone, Followers, or Only Me',
     ],
   },
 ];
@@ -144,6 +144,7 @@ export const NAVIGATION_TABS = [
 export const COMMUNITY_HIKES = [
   {
     id: 'hike-1',
+    trailId: 'pasonanca-ridge',
     title: 'Pasonanca Watershed Sunrise Dayhike',
     hostName: 'Ianel Toribio',
     activityType: 'Hike',
@@ -164,6 +165,7 @@ export const COMMUNITY_HIKES = [
   },
   {
     id: 'hike-2',
+    trailId: 'mt-pulumbato',
     title: 'Mt. Pulumbato Conditioning Trail Run',
     hostName: 'Lowel Guevara Jr.',
     activityType: 'Trail Run',
@@ -184,6 +186,7 @@ export const COMMUNITY_HIKES = [
   },
   {
     id: 'hike-3',
+    trailId: 'merloquet-falls',
     title: 'Merloquet Falls Beginner Community Trek',
     hostName: 'Mark Anthony Jimenez',
     activityType: 'Hike',

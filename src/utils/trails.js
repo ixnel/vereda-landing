@@ -1,5 +1,6 @@
 import { EXPLORE_TRAILS } from '../data/veredaData';
 import { smoothRoute, elevationProfile, DIFFICULTY_COLORS } from './geo';
+import { APP } from './appTheme';
 
 export const TRAILS = EXPLORE_TRAILS.map((t) => ({
   ...t,
@@ -20,33 +21,37 @@ export function featureCollection(features) {
   return { type: 'FeatureCollection', features };
 }
 
-/** Adds glow + core line layers for a GeoJSON source of trail lines. */
-export function addTrailLayers(map, sourceId, { width = 4, glow = 14 } = {}) {
-  map.addLayer({
-    id: `${sourceId}-glow`,
-    type: 'line',
-    source: sourceId,
-    layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: {
-      'line-color': ['get', 'color'],
-      'line-width': glow,
-      'line-blur': glow * 0.8,
-      'line-opacity': 0.55,
-    },
-  });
+/**
+ * Adds a route line styled like the app's guide route: dark green casing with
+ * a bright green core (recorded tracks use the blue pair instead).
+ */
+export function addTrailLayers(
+  map,
+  sourceId,
+  { width = 4, glow = 0, core = APP.guide, casing = APP.guideCasing } = {}
+) {
+  if (glow) {
+    map.addLayer({
+      id: `${sourceId}-glow`,
+      type: 'line',
+      source: sourceId,
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
+      paint: { 'line-color': core, 'line-width': glow, 'line-blur': glow * 0.8, 'line-opacity': 0.45 },
+    });
+  }
   map.addLayer({
     id: `${sourceId}-casing`,
     type: 'line',
     source: sourceId,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': '#0b0b0b', 'line-width': width + 3, 'line-opacity': 0.8 },
+    paint: { 'line-color': casing, 'line-width': width * 2 },
   });
   map.addLayer({
     id: `${sourceId}-line`,
     type: 'line',
     source: sourceId,
     layout: { 'line-cap': 'round', 'line-join': 'round' },
-    paint: { 'line-color': ['get', 'color'], 'line-width': width },
+    paint: { 'line-color': core, 'line-width': width },
   });
 }
 

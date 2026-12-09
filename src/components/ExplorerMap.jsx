@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import maplibregl from 'maplibre-gl';
-import { Plus, Minus, Locate, Layers } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Icon as AppIcon, MI, MapCircleButton } from './app/AppUi';
+import { APP } from '../utils/appTheme';
 import { buildStyle, setBaseStyle, enableTerrain, MAP_STYLES, prefersReducedMotion } from '../utils/mapStyle';
 import { TRAILS, trailFeature, featureCollection, addTrailLayers, sliceLine } from '../utils/trails';
 import { boundsOf } from '../utils/geo';
@@ -17,6 +19,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
   const [failed, setFailed] = useState(false);
   const [base, setBase] = useState('Standard');
   const [is3D, setIs3D] = useState(true);
+  const [sheetOpen, setSheetOpen] = useState(false);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -55,10 +58,10 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
         type: 'line',
         source: 'all-trails',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': ['get', 'color'], 'line-width': 3, 'line-opacity': 0.45, 'line-dasharray': [1.5, 1.5] },
+        paint: { 'line-color': APP.guide, 'line-width': 3, 'line-opacity': 0.5, 'line-dasharray': [1.5, 1.5] },
       });
       map.addSource('active-trail', { type: 'geojson', data: featureCollection([]) });
-      addTrailLayers(map, 'active-trail', { width: 5, glow: 18 });
+      addTrailLayers(map, 'active-trail', { width: 4 });
 
       map.on('click', 'all-trails-line', (e) => onSelectRef.current?.(e.features[0].properties.id));
       map.on('mouseenter', 'all-trails-line', () => (map.getCanvas().style.cursor = 'pointer'));
@@ -68,7 +71,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'trail-marker';
-        el.style.setProperty('--c', t.color);
+        el.style.setProperty('--c', APP.guide);
         el.setAttribute('aria-label', `Show ${t.name}`);
         el.innerHTML = '<span class="ring"></span><span class="dot"></span>';
         el.addEventListener('click', (ev) => {
@@ -169,50 +172,53 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
         </div>
       )}
 
-      <div className="absolute top-4 left-4 right-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-        <div className="pointer-events-auto glass rounded-full p-1 flex items-center gap-1">
-          <Layers className="h-3.5 w-3.5 text-neutral-400 ml-2 mr-0.5" />
-          {MAP_STYLES.map((s) => (
-            <button
-              key={s}
-              type="button"
-              onClick={() => changeBase(s)}
-              className={`relative rounded-full px-3 py-1.5 text-xs font-semibold transition-colors ${
-                base === s ? 'bg-vereda-green text-white' : 'text-neutral-300 hover:text-white'
-              }`}
-            >
-              {s}
-            </button>
-          ))}
-        </div>
-        <button
-          type="button"
-          onClick={toggle3D}
-          className="pointer-events-auto glass rounded-full px-1 py-1 flex items-center text-xs font-semibold"
-          aria-pressed={is3D}
-        >
-          <span className={`rounded-full px-3 py-1.5 transition-colors ${!is3D ? 'bg-white text-black' : 'text-neutral-300'}`}>2D</span>
-          <span className={`rounded-full px-3 py-1.5 transition-colors ${is3D ? 'bg-white text-black' : 'text-neutral-300'}`}>3D</span>
+      {/* Map controls styled like the app's Navigate screen: round dark buttons on the right. */}
+      <div className="absolute right-4 top-4 flex flex-col gap-3">
+        <button type="button" onClick={() => setSheetOpen((v) => !v)} aria-label="Map types" aria-expanded={sheetOpen}>
+          <MapCircleButton>
+            <AppIcon d={MI.layers} size={22} color="#fff" />
+          </MapCircleButton>
+        </button>
+        <button type="button" onClick={toggle3D} aria-label={is3D ? 'Switch to 2D' : 'Switch to 3D'}>
+          <MapCircleButton>
+            <span className="text-[13px] font-bold">{is3D ? '3D' : '2D'}</span>
+          </MapCircleButton>
+        </button>
+        <button type="button" onClick={resetView} aria-label="Show all trails">
+          <MapCircleButton>
+            <AppIcon d={MI.myLocation} size={22} color="#fff" />
+          </MapCircleButton>
         </button>
       </div>
 
-      <div className="absolute right-4 bottom-6 hidden sm:flex flex-col gap-2">
-        {[
-          { icon: Plus, label: 'Zoom in', fn: () => mapRef.current?.zoomIn() },
-          { icon: Minus, label: 'Zoom out', fn: () => mapRef.current?.zoomOut() },
-          { icon: Locate, label: 'Show all trails', fn: resetView },
-        ].map(({ icon: Icon, label, fn }) => (
-          <button
-            key={label}
-            type="button"
-            onClick={fn}
-            aria-label={label}
-            className="glass h-10 w-10 rounded-full flex items-center justify-center text-neutral-200 hover:text-white hover:border-vereda-lime/60 transition-colors"
+      {/* "Map Types" sheet, with the same preview images as the app. */}
+      <AnimatePresence>
+        {sheetOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -8, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -8, scale: 0.97 }}
+            transition={{ duration: 0.2 }}
+            className="absolute right-[72px] top-4 w-[300px] rounded-[24px] p-4 shadow-2xl shadow-black/60"
+            style={{ background: APP.card }}
           >
-            <Icon className="h-4 w-4" />
-          </button>
-        ))}
-      </div>
+            <p className="text-[16px] font-bold text-white">Map Types</p>
+            <div className="mt-3 grid grid-cols-3 gap-3">
+              {MAP_STYLES.map((s) => (
+                <button key={s} type="button" onClick={() => changeBase(s)} className="text-center">
+                  <span
+                    className="block overflow-hidden rounded-2xl"
+                    style={{ boxShadow: base === s ? `0 0 0 3px ${APP.green}` : 'none' }}
+                  >
+                    <img src={`/map_${s.toLowerCase()}.jpg`} alt="" className="aspect-square w-full object-cover" />
+                  </span>
+                  <span className={`mt-1.5 block text-xs font-semibold ${base === s ? 'text-white' : 'text-neutral-400'}`}>{s}</span>
+                </button>
+              ))}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {children}
     </div>

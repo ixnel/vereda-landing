@@ -3,6 +3,7 @@ import maplibregl from 'maplibre-gl';
 import { buildStyle, prefersReducedMotion } from '../utils/mapStyle';
 import { TRAILS, trailFeature, featureCollection, addTrailLayers, pointFeature, pointAlong, sliceLine } from '../utils/trails';
 import { ZAMBOANGA_CENTER } from '../data/veredaData';
+import { APP } from '../utils/appTheme';
 
 /**
  * Non-interactive cinematic backdrop: starts on the globe, flies into
@@ -55,22 +56,25 @@ export default function HeroMap({ onReady }) {
         type: 'geojson',
         data: featureCollection(TRAILS.map((t) => trailFeature(t, [t.line[0], t.line[0]]))),
       });
-      addTrailLayers(map, 'hero-trails', { width: 3.5, glow: 16 });
+      addTrailLayers(map, 'hero-trails', { width: 3, glow: 12 });
+      // The hiker's recorded track, in the app's blue.
+      map.addSource('hiker-track', { type: 'geojson', data: featureCollection([]) });
+      addTrailLayers(map, 'hiker-track', { width: 3.5, core: APP.track, casing: APP.trackCasing });
       map.addSource('hiker', { type: 'geojson', data: pointFeature(featured.line[0]) });
       map.addLayer({
         id: 'hiker-halo',
         type: 'circle',
         source: 'hiker',
-        paint: { 'circle-radius': 16, 'circle-color': '#A8D17A', 'circle-opacity': 0.25, 'circle-blur': 0.6 },
+        paint: { 'circle-radius': 18, 'circle-color': '#4AA1EB', 'circle-opacity': 0.25 },
       });
       map.addLayer({
         id: 'hiker',
         type: 'circle',
         source: 'hiker',
         paint: {
-          'circle-radius': 6,
-          'circle-color': '#ffffff',
-          'circle-stroke-color': '#5D7A44',
+          'circle-radius': 7,
+          'circle-color': '#4AA1EB',
+          'circle-stroke-color': '#ffffff',
           'circle-stroke-width': 3,
         },
       });
@@ -102,6 +106,7 @@ export default function HeroMap({ onReady }) {
             if (!reduced) map.setBearing(map.getBearing() + dt * 0.0025);
             const walk = ((now - walkStart) / 14000) % 1;
             map.getSource('hiker')?.setData(pointFeature(pointAlong(featured.line, walk)));
+            map.getSource('hiker-track')?.setData(featureCollection([trailFeature(featured, sliceLine(featured.line, walk))]));
           }
           raf = requestAnimationFrame(loop);
         };

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { ArrowRight, ChevronDown, Mountain, Navigation, Timer, WifiOff, ShieldCheck, Users } from 'lucide-react';
+import { ArrowRight, ChevronDown, WifiOff, ShieldCheck, Users } from 'lucide-react';
+import { GpsBadge, MetricsPanel } from './app/AppUi';
 import HeroMap from './HeroMap';
 import { EASE } from './Reveal';
 import { TRAILS } from '../utils/trails';
@@ -10,57 +11,32 @@ const HEADLINE_ACCENT = ['Stay', 'on', 'route', 'together.'];
 
 function LiveCard() {
   const trail = TRAILS[0];
-  const [t, setT] = useState(0);
+  const [sec, setSec] = useState(0);
 
   useEffect(() => {
-    const id = setInterval(() => setT((v) => (v + 1) % 600), 1000);
+    const id = setInterval(() => setSec((v) => (v + 1) % 3600), 1000);
     return () => clearInterval(id);
   }, []);
 
-  const progress = (t % 140) / 140;
-  const km = (trail.distanceKm * progress).toFixed(2);
-  const elev = Math.round(trail.elevationM * Math.sin(progress * Math.PI * 0.6));
-  const mins = Math.floor(progress * 195);
+  // Roughly 2.6 km/h on the climb, so the numbers look like a real hike.
+  const progress = (sec % 900) / 900;
+  const km = 0.65 * progress;
+  const gain = Math.round(trail.elevationM * 0.18 * progress);
 
   return (
     <motion.div
       initial={{ opacity: 0, y: 30, scale: 0.96 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       transition={{ duration: 0.8, delay: 1.4, ease: EASE }}
-      className="glass rounded-3xl p-5 w-[300px] shadow-2xl shadow-black/50"
+      className="w-[340px] space-y-3"
     >
-      <div className="flex items-center justify-between">
-        <span className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wider text-vereda-lime">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full rounded-full bg-vereda-lime animate-pulseRing" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-vereda-lime" />
-          </span>
-          Recording hike
-        </span>
-        <span className="text-[11px] text-neutral-400">GPS ±4 m</span>
+      <div className="flex justify-center">
+        <GpsBadge scale={0.9} />
       </div>
-      <p className="mt-2 text-sm font-semibold text-white">{trail.name}</p>
-      <div className="mt-4 grid grid-cols-3 gap-2">
-        {[
-          { icon: Navigation, label: 'Distance', value: `${km} km` },
-          { icon: Mountain, label: 'Elev. gain', value: `${elev} m` },
-          { icon: Timer, label: 'Moving', value: `${Math.floor(mins / 60)}h ${String(mins % 60).padStart(2, '0')}m` },
-        ].map(({ icon: Icon, label, value }) => (
-          <div key={label} className="rounded-2xl bg-white/5 px-2.5 py-2">
-            <Icon className="h-3.5 w-3.5 text-vereda-lime" />
-            <p className="mt-1 text-[13px] font-bold tabular-nums text-white">{value}</p>
-            <p className="text-[10px] text-neutral-400">{label}</p>
-          </div>
-        ))}
+      <div className="shadow-2xl shadow-black/60 rounded-[24px]">
+        <MetricsPanel routeName={trail.name} seconds={sec} km={km} gainM={gain} scale={0.9} />
       </div>
-      <div className="mt-4 h-1.5 rounded-full bg-white/10 overflow-hidden">
-        <motion.div
-          className="h-full rounded-full bg-gradient-to-r from-vereda-green to-vereda-lime"
-          animate={{ width: `${Math.max(progress * 100, 3)}%` }}
-          transition={{ duration: 0.9, ease: 'linear' }}
-        />
-      </div>
-      <p className="mt-2 text-[11px] text-neutral-400">On verified route · next turn in 320 m</p>
+      <p className="text-center text-[11px] text-neutral-400">Live Navigate screen, as it looks in the app</p>
     </motion.div>
   );
 }

@@ -2,6 +2,8 @@ import React, { useRef } from 'react';
 import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 import { WifiOff, CloudSun, Siren, Award, BarChart3, Download } from 'lucide-react';
 import Reveal from './Reveal';
+import { APP } from '../utils/appTheme';
+import { Icon, MI } from './app/AppUi';
 
 function SpotlightCard({ className = '', children }) {
   const ref = useRef(null);
@@ -62,26 +64,68 @@ function OfflineVisual() {
 }
 
 function MochiChat() {
+  // Mirrors the app's Mochi chat screen (dark theme).
   const lines = [
     { me: true, text: 'Is it safe to hike Pasonanca tomorrow morning?' },
-    { me: false, text: 'Partly cloudy, 24°C at the trailhead. Rain chance rises after 1 PM, so an early start is best. 🌤️' },
+    { me: false, text: 'Partly cloudy and about 24°C at the trailhead. Rain gets more likely after 1 PM, so start early and bring a rain jacket.' },
   ];
   return (
-    <div className="mt-5 space-y-2.5" aria-hidden="true">
-      {lines.map((l, i) => (
-        <motion.div
-          key={i}
-          initial={{ opacity: 0, y: 10, scale: 0.97 }}
-          whileInView={{ opacity: 1, y: 0, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ delay: 0.3 + i * 0.6, duration: 0.4 }}
-          className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
-            l.me ? 'ml-auto bg-vereda-green text-white rounded-br-md' : 'bg-white/[0.06] text-neutral-200 rounded-bl-md'
-          }`}
-        >
-          {l.text}
-        </motion.div>
-      ))}
+    <div className="mt-5 rounded-[20px] p-3" style={{ background: APP.chatBg }} aria-hidden="true">
+      <div className="flex items-center gap-2.5">
+        <img src="/mochi_chat.png" alt="" className="h-9 w-9 object-contain" />
+        <div>
+          <p className="text-[15px] font-bold text-white">Chat</p>
+          <p className="text-[11px] text-white/70">Ask me about trails, weather, or hiking tips</p>
+        </div>
+      </div>
+      <div className="mt-3 space-y-3">
+        {lines.map((l, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ delay: 0.3 + i * 0.6, duration: 0.4 }}
+            className={`flex items-start gap-2 ${l.me ? 'justify-end' : ''}`}
+          >
+            {!l.me && <img src="/mochi_reply.png" alt="" className="mt-1 h-7 w-7 object-contain" />}
+            <span
+              className="max-w-[80%] rounded-2xl px-3.5 py-2.5 text-[12.5px] leading-relaxed text-white"
+              style={{ background: l.me ? APP.green : APP.panel }}
+            >
+              {l.text}
+            </span>
+          </motion.div>
+        ))}
+      </div>
+      <div className="mt-3 flex items-center gap-2 rounded-3xl px-3 py-2" style={{ background: APP.panel }}>
+        <span className="flex-1 truncate text-[12px] text-white/55">i.e., &apos;What trails are near me?&apos;</span>
+        <Icon d={MI.mic} size={18} color="#fff" />
+        <span className="flex h-7 w-7 items-center justify-center rounded-full" style={{ background: APP.green }}>
+          <Icon d={MI.send} size={14} color="#fff" />
+        </span>
+      </div>
+    </div>
+  );
+}
+
+function SosSheet() {
+  // Mirrors the app's Emergency SOS sheet.
+  return (
+    <div className="mt-5 rounded-[20px] p-3" style={{ background: APP.card }} aria-hidden="true">
+      <div className="mx-auto h-1 w-9 rounded-full bg-neutral-600" />
+      <p className="mt-2 text-[15px] font-bold text-white">Emergency SOS</p>
+      <div className="mt-2 rounded-2xl p-3" style={{ background: APP.pill }}>
+        <p className="text-[10.5px] font-medium" style={{ color: APP.muted }}>Your location  ·  tap to copy</p>
+        <p className="mt-0.5 font-mono text-[13px] font-semibold text-white">6.98214, 122.07163</p>
+        <p className="mt-0.5 text-[11px]" style={{ color: APP.muted }}>Pasonanca Watershed Ridge  ·  12 m off trail</p>
+      </div>
+      <span className="mt-2 flex h-10 items-center justify-center gap-2 rounded-2xl text-[13px] font-bold text-white" style={{ background: APP.red }}>
+        <Icon d={MI.sms} size={16} color="#fff" /> Send SOS via SMS
+      </span>
+      <span className="mt-2 flex h-10 items-center justify-center gap-2 rounded-2xl text-[13px] font-semibold text-white" style={{ background: APP.pill }}>
+        <Icon d={MI.share} size={16} color="#fff" /> Share location
+      </span>
     </div>
   );
 }
@@ -139,7 +183,7 @@ export default function FeatureGrid() {
                   <IconBadge icon={CloudSun} tone="amber" />
                   <h3 className="mt-5 text-lg font-bold text-white">Mochi AI trail assistant</h3>
                   <p className="mt-2 text-sm text-neutral-400 leading-relaxed">
-                    Ask about trail conditions, gear, and localized weather. Mochi answers with live forecasts for the trailhead you picked.
+                    Ask Mochi about trails, weather, or hiking tips, by typing or by voice.
                   </p>
                   <MochiChat />
                 </div>
@@ -164,8 +208,9 @@ export default function FeatureGrid() {
               <IconBadge icon={Siren} tone="red" />
               <h3 className="mt-5 text-lg font-bold text-white">Emergency SOS</h3>
               <p className="mt-2 text-sm text-neutral-400 leading-relaxed">
-                Share your exact location with your emergency contacts in one press when something goes wrong.
+                One tap on the Navigate screen shows your exact coordinates, ready to send by SMS or share.
               </p>
+              <SosSheet />
             </SpotlightCard>
           </Reveal>
 

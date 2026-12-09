@@ -1,46 +1,92 @@
 import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 
-export default function ElevationProfile({ values, color = '#A8D17A', height = 72, id = 'elev' }) {
-  const { line, area } = useMemo(() => {
-    const w = 300;
-    const min = Math.min(...values);
-    const max = Math.max(...values);
-    const pts = values.map((v, i) => [
-      (i / (values.length - 1)) * w,
-      height - 6 - ((v - min) / (max - min || 1)) * (height - 14),
-    ]);
-    const d = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' ');
-    return { line: d, area: `${d} L${w},${height} L0,${height} Z` };
-  }, [values, height]);
+// Same slope palette as the app's ElevationProfilePainter.
+const SLOPE = ['#E3B567', '#D98C3A', '#C25A32', '#9C3526'];
+const slopeClass = (g) => {
+  const a = Math.abs(g);
+  if (a < 0.05) return 0;
+  if (a < 0.12) return 1;
+  if (a < 0.2) return 2;
+  return 3;
+};
+
+/**
+ * Elevation profile drawn like the app: slope-shaded bands that fade toward
+ * the baseline, a white profile line, min/max on the right, km along the bottom.
+ */
+export default function ElevationProfile({ values, totalKm, id = 'elev', height = 90, unitSystem = 'metric' }) {
+  const W = 300;
+  const GUTTER = 40;
+  const AXIS = 14;
+  const plotW = W - GUTTER;
+  const plotH = height - AXIS;
+
+  const { runs, line, max, min } = useMemo(() => {
+    const mx = Math.max(...values);
+    const mn = Math.min(...values);
+    const x = (i) => (i / (values.length - 1)) * plotW;
+    const y = (v) => 6 + (1 - (v - mn) / (mx - mn || 1)) * (plotH - 10);
+    const segKm = totalKm / (values.length - 1);
+    const out = [];
+    for (let i = 0; i < values.length - 1; i++) {
+      const c = slopeClass((values[i + 1] - values[i]) / (segKm * 1000));
+      if (out.length && out[out.length - 1].c === c) out[out.length - 1].end = i + 1;
+      else out.push({ c, start: i, end: i + 1 });
+    }
+    const runPaths = out.map((r) => {
+      let d = `M${x(r.start)},${plotH}`;
+      for (let i = r.start; i <= r.end; i++) d += ` L${x(i).toFixed(1)},${y(values[i]).toFixed(1)}`;
+      return { c: r.c, d: `${d} L${x(r.end)},${plotH} Z` };
+    });
+    const l = values.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' ');
+    return { runs: runPaths, line: l, max: mx, min: mn };
+  }, [values, totalKm, plotW, plotH]);
+
+  const imp = unitSystem === 'imperial';
+  const elev = (m) => `${Math.round(imp ? m * 3.28084 : m).toLocaleString()} ${imp ? 'ft' : 'm'}`;
+  const dist = (km) => `${(imp ? km * 0.621371 : km).toFixed(1)} ${imp ? 'mi' : 'km'}`;
+  const label = { fill: '#BDBDBD', fontSize: 10, fontWeight: 600 };
 
   return (
-    <svg viewBox={`0 0 300 ${height}`} preserveAspectRatio="none" className="w-full" style={{ height }} aria-hidden="true">
+    <svg viewBox={`0 0 ${W} ${height}`} className="w-full" style={{ height }} aria-hidden="true">
       <defs>
-        <linearGradient id={`${id}-fill`} x1="0" x2="0" y1="0" y2="1">
-          <stop offset="0%" stopColor={color} stopOpacity="0.45" />
-          <stop offset="100%" stopColor={color} stopOpacity="0" />
+        <linearGradient id={`${id}-fade`} x1="0" x2="0" y1="0" y2="1">
+          <stop offset="0%" stopColor="#fff" stopOpacity="0.95" />
+          <stop offset="100%" stopColor="#fff" stopOpacity="0.25" />
         </linearGradient>
+        <mask id={`${id}-mask`}>
+          <rect x="0" y="0" width={plotW} height={plotH} fill={`url(#${id}-fade)`} />
+        </mask>
       </defs>
-      <motion.path
-        key={`${id}-a`}
-        d={area}
-        fill={`url(#${id}-fill)`}
+      <motion.g
+        key={`${id}-fill`}
+        mask={`url(#${id}-mask)`}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         transition={{ duration: 0.8, delay: 0.3 }}
-      />
+      >
+        {runs.map((r, i) => (
+          <path key={i} d={r.d} fill={SLOPE[r.c]} />
+        ))}
+      </motion.g>
       <motion.path
-        key={`${id}-l`}
+        key={`${id}-line`}
         d={line}
         fill="none"
-        stroke={color}
+        stroke="#fff"
         strokeWidth="2"
-        vectorEffect="non-scaling-stroke"
+        strokeLinejoin="round"
+        strokeLinecap="round"
         initial={{ pathLength: 0 }}
         animate={{ pathLength: 1 }}
         transition={{ duration: 1.1, ease: [0.22, 1, 0.36, 1] }}
       />
+      <text x={plotW + 6} y={10} style={label}>{elev(max)}</text>
+      <text x={plotW + 6} y={plotH - 2} style={label}>{elev(min)}</text>
+      <text x={0} y={height - 2} style={label}>{dist(0)}</text>
+      <text x={plotW / 2} y={height - 2} textAnchor="middle" style={label}>{dist(totalKm / 2)}</text>
+      <text x={plotW} y={height - 2} textAnchor="end" style={label}>{dist(totalKm)}</text>
     </svg>
   );
 }
