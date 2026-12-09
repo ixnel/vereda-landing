@@ -1,6 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { MapPin, Mountain, Clock, Route, CloudSun, RefreshCcw } from 'lucide-react';
+import { RefreshCcw } from 'lucide-react';
+import { APP } from '../utils/appTheme';
+import { Icon, MI, MapCircleButton, WeatherPill } from './app/AppUi';
 import ExplorerMap from './ExplorerMap';
 import ElevationProfile from './ElevationProfile';
 import Reveal, { EASE } from './Reveal';
@@ -112,40 +114,42 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                       <button
                         type="button"
                         onClick={() => setSelectedId(t.id)}
-                        className={`w-full text-left rounded-2xl border p-4 transition-colors ${
-                          isSel
-                            ? 'border-vereda-lime/50 bg-vereda-green/15'
-                            : 'border-white/5 bg-white/[0.03] hover:border-white/20'
-                        }`}
+                        className="block w-full text-left rounded-[24px] p-3 transition-shadow"
+                        style={{
+                          background: APP.card,
+                          boxShadow: isSel ? `0 0 0 2px ${APP.green}` : 'none',
+                        }}
                       >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-sm font-semibold text-white">{t.name}</p>
-                            <p className="mt-0.5 text-xs text-neutral-400 inline-flex items-center gap-1">
-                              <MapPin className="h-3 w-3" />
-                              {t.location}
-                            </p>
-                          </div>
-                          <span
-                            className="shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide"
-                            style={{ color: t.color, backgroundColor: `${t.color}1f` }}
-                          >
-                            {t.difficulty}
+                        {/* Same layout as the app's Explore trail card (photo area uses its no-photo gradient). */}
+                        <div
+                          className="relative h-[112px] overflow-hidden rounded-2xl"
+                          style={{ background: 'linear-gradient(90deg, #3B5B3B, #2E402E)' }}
+                        >
+                          <svg viewBox="0 0 300 112" preserveAspectRatio="none" className="absolute inset-0 h-full w-full opacity-25" aria-hidden="true">
+                            {[0, 1, 2, 3, 4].map((i) => (
+                              <path key={i} d={`M0 ${90 - i * 16} Q 80 ${60 - i * 18}, 150 ${80 - i * 14} T 300 ${70 - i * 16}`} fill="none" stroke="#A5C88A" strokeWidth="1" />
+                            ))}
+                          </svg>
+                          <span className="absolute left-3 top-3">
+                            <WeatherPill temp={formatTemp(t.tempC, unitSystem)} condition={t.condition} scale={0.8} />
+                          </span>
+                          <span className="absolute right-3 top-3 flex gap-2">
+                            {[MI.download, MI.bookmark].map((d) => (
+                              <MapCircleButton key={d} size={30} bg={APP.pill}>
+                                <Icon d={d} size={16} color="#fff" />
+                              </MapCircleButton>
+                            ))}
                           </span>
                         </div>
-                        <div className="mt-3 flex gap-4 text-xs text-neutral-300 tabular-nums">
-                          <span className="inline-flex items-center gap-1">
-                            <Route className="h-3.5 w-3.5 text-neutral-500" />
-                            {formatDistance(t.distanceKm, unitSystem)}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Mountain className="h-3.5 w-3.5 text-neutral-500" />
-                            {formatElevation(t.elevationM, unitSystem)}
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <Clock className="h-3.5 w-3.5 text-neutral-500" />
-                            {t.estTime}
-                          </span>
+                        <div className="px-1 pt-3 pb-1">
+                          <p className="truncate text-[16px] font-bold text-white">{t.name}</p>
+                          <p className="mt-0.5 truncate text-[12.5px]" style={{ color: APP.muted }}>
+                            {t.location}
+                          </p>
+                          <p className="mt-2 flex items-center gap-1.5 truncate text-xs font-medium tabular-nums" style={{ color: APP.muted }}>
+                            <span className="h-2.5 w-2.5 shrink-0 rounded-full" style={{ background: t.color }} />
+                            {t.difficulty} • {formatDistance(t.distanceKm, unitSystem)} • {formatElevation(t.elevationM, unitSystem)} • {t.estTime}
+                          </p>
                         </div>
                       </button>
                     </motion.li>
@@ -170,38 +174,42 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: 12 }}
                     transition={{ duration: 0.4, ease: EASE }}
-                    className="absolute left-4 right-4 sm:right-auto bottom-4 sm:w-[340px] glass rounded-3xl p-4"
+                    className="absolute left-3 right-3 sm:right-auto bottom-3 sm:w-[360px] rounded-[24px] p-4 shadow-2xl shadow-black/50"
+                    style={{ background: APP.card }}
                   >
+                    {/* Mirrors the app's trail detail sheet: title, location, 4 stats, elevation profile. */}
                     <div className="flex items-start justify-between gap-3">
-                      <div>
-                        <p className="text-[11px] font-semibold uppercase tracking-wider" style={{ color: selected.color }}>
-                          {selected.category} · {selected.difficulty}
-                        </p>
-                        <p className="mt-0.5 text-sm font-bold text-white">{selected.name}</p>
+                      <div className="min-w-0">
+                        <p className="truncate text-lg font-bold text-white">{selected.name}</p>
+                        <p className="truncate text-[13px]" style={{ color: '#E0E0E0' }}>{selected.location}</p>
                       </div>
-                      <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-white/5 px-2 py-1 text-[11px] text-neutral-300">
-                        <CloudSun className="h-3.5 w-3.5 text-vereda-trail" />
-                        {formatTemp(selected.tempC, unitSystem)}
-                      </span>
+                      <WeatherPill temp={formatTemp(selected.tempC, unitSystem)} condition={selected.condition} scale={0.8} />
                     </div>
-                    <div className="mt-2 hidden sm:block">
-                      <ElevationProfile id={`p-${selected.id}`} values={selected.profile} color={selected.color} height={64} />
-                    </div>
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-center">
+                    <div className="mt-4 flex justify-between text-center">
                       {[
-                        ['Distance', formatDistance(selected.distanceKm, unitSystem)],
-                        ['Elev. gain', formatElevation(selected.elevationM, unitSystem)],
-                        ['Est. time', selected.estTime],
-                      ].map(([k, v]) => (
-                        <div key={k} className="rounded-xl bg-white/5 py-1.5">
-                          <p className="text-[13px] font-bold text-white tabular-nums">{v}</p>
-                          <p className="text-[10px] text-neutral-400">{k}</p>
+                        [selected.difficulty, 'Difficulty'],
+                        [formatDistance(selected.distanceKm, unitSystem), 'Distance'],
+                        [formatElevation(selected.elevationM, unitSystem), 'Elevation'],
+                        [selected.estTime, 'Est. Time'],
+                      ].map(([v, k]) => (
+                        <div key={k}>
+                          <p className="text-[14px] font-medium text-white tabular-nums">{v}</p>
+                          <p className="mt-0.5 text-[12px]" style={{ color: APP.muted }}>{k}</p>
                         </div>
                       ))}
                     </div>
+                    <div className="mt-3 hidden sm:block">
+                      <ElevationProfile
+                        id={`p-${selected.id}`}
+                        values={selected.profile}
+                        totalKm={selected.distanceKm}
+                        unitSystem={unitSystem}
+                        height={84}
+                      />
+                    </div>
                     {selected.hasExitLoop && (
-                      <p className="mt-2 inline-flex items-center gap-1.5 text-[11px] text-neutral-400">
-                        <RefreshCcw className="h-3 w-3 text-vereda-lime" /> Switchable exit loop available
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-[11px]" style={{ color: APP.muted }}>
+                        <RefreshCcw className="h-3 w-3" style={{ color: APP.guide }} /> Exit route available
                       </p>
                     )}
                   </motion.div>

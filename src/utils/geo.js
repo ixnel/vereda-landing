@@ -99,8 +99,9 @@ export function boundsOf(coords) {
   ];
 }
 
+// Same difficulty colours as the Flutter app (explore + community cards).
 export const DIFFICULTY_COLORS = {
-  Easy: '#A8D17A',
-  Moderate: '#F2A541',
-  Hard: '#E5484D',
+  Easy: '#6B8E4E',
+  Moderate: '#B8860B',
+  Hard: '#FF5252',
 };

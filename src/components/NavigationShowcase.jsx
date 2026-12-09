@@ -1,171 +1,226 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, useAnimationFrame } from 'framer-motion';
-import { Activity, ShieldAlert, PlayCircle, Check, Volume2, Pause, Share2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Activity, ShieldAlert, PlayCircle, Check } from 'lucide-react';
 import Reveal, { EASE } from './Reveal';
 import { NAVIGATION_TABS } from '../data/veredaData';
-import { TRAILS, pointAlong } from '../utils/trails';
-import { formatDistance, formatElevation, formatSpeed } from '../utils/units';
+import PhoneMap from './PhoneMap';
+import { TRAILS } from '../utils/trails';
+import { APP } from '../utils/appTheme';
+import {
+  Icon,
+  MI,
+  MapCircleButton,
+  GpsBadge,
+  MetricsPanel,
+  formatElapsed,
+  distanceValue,
+  elevationValue,
+  distUnit,
+  elevUnit,
+} from './app/AppUi';
 
 const ICONS = { telemetry: Activity, safety: ShieldAlert, playback: PlayCircle };
 const TRAIL = TRAILS[1];
-const W = 260;
-const H = 300;
+const S = 0.66; // the app is laid out for ~390 px wide phones; the mockup screen is ~256 px
 
-function useProjectedRoute(line) {
-  return useMemo(() => {
-    const xs = line.map((p) => p[0]);
-    const ys = line.map((p) => p[1]);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const minY = Math.min(...ys);
-    const maxY = Math.max(...ys);
-    const s = Math.min((W - 60) / (maxX - minX), (H - 80) / (maxY - minY));
-    const ox = (W - (maxX - minX) * s) / 2;
-    const oy = (H - (maxY - minY) * s) / 2;
-    const project = ([x, y]) => [ox + (x - minX) * s, H - (oy + (y - minY) * s)];
-    const pts = line.map(project);
-    return { pts, d: pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)},${y.toFixed(1)}`).join(' '), project };
-  }, [line]);
+const LOOP_MS = { telemetry: 16000, safety: 14000, playback: 10000 };
+
+function offRouteMetres(mode, t) {
+  if (mode !== 'safety' || t < 0.35 || t > 0.75) return 0;
+  return Math.sin(((t - 0.35) / 0.4) * Math.PI) * 62;
 }
 
-function TopoBackdrop() {
+function NavigateOverlay({ mode, t, unitSystem }) {
+  const sec = Math.round(t * 4.6 * 3600 * 0.6);
+  const km = TRAIL.distanceKm * t;
+  const gain = Math.max(0, TRAIL.profile[Math.floor(t * (TRAIL.profile.length - 1))] - TRAIL.profile[0]);
+  const off = offRouteMetres(mode, t);
+  const offRoute = off > 50;
   return (
-    <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" aria-hidden="true">
-      <rect width={W} height={H} fill="#141a12" />
-      {Array.from({ length: 11 }).map((_, i) => (
-        <ellipse
-          key={i}
-          cx={150 + Math.sin(i) * 8}
-          cy={130 + Math.cos(i) * 6}
-          rx={22 + i * 17}
-          ry={14 + i * 13}
-          fill="none"
-          stroke="#5D7A44"
-          strokeOpacity={0.28 - i * 0.016}
-          strokeWidth="1"
-          transform={`rotate(${-18 + i * 2} 150 130)`}
-        />
-      ))}
-    </svg>
+    <>
+      <div className="absolute inset-x-0 top-0 flex items-start justify-between" style={{ padding: 16 * S, paddingTop: 22 }}>
+        <MapCircleButton size={44 * S}>
+          <Icon d={MI.chevronDown} size={28 * S} color="#fff" />
+        </MapCircleButton>
+        <GpsBadge scale={S * 0.95} />
+        <span style={{ width: 44 * S }} />
+      </div>
+
+      <div className="absolute inset-x-0 bottom-0">
+        <div className="flex items-end justify-between" style={{ padding: `0 ${16 * S}px ${12 * S}px` }}>
+          <MapCircleButton size={44 * S}>
+            <Icon d={MI.warning} size={24 * S} color={APP.red} />
+          </MapCircleButton>
+          <div className="flex flex-col" style={{ gap: 12 * S }}>
+            <MapCircleButton size={44 * S}>
+              <Icon d={MI.layers} size={22 * S} color="#fff" />
+            </MapCircleButton>
+            <MapCircleButton size={44 * S}>
+              <span style={{ fontSize: 13 * S, fontWeight: 700 }}>3D</span>
+            </MapCircleButton>
+            <MapCircleButton size={44 * S}>
+              <Icon d={MI.myLocation} size={22 * S} color="#fff" />
+            </MapCircleButton>
+          </div>
+        </div>
+
+        <div style={{ padding: `0 ${12 * S}px ${12 * S}px` }}>
+          <MetricsPanel routeName={TRAIL.name} seconds={sec} km={km} gainM={gain} unitSystem={unitSystem} scale={S} />
+        </div>
+
+        <div style={{ background: APP.bg, borderRadius: `${24 * S}px ${24 * S}px 0 0`, padding: `${10 * S}px ${16 * S}px ${20 * S}px` }}>
+          <div className="mx-auto rounded-full" style={{ width: 48 * S, height: 4 * S, background: '#616161', marginBottom: 14 * S }} />
+          <div className="flex" style={{ gap: 12 * S }}>
+            <span
+              className="flex flex-1 items-center justify-center font-bold text-white"
+              style={{ height: 56 * S, borderRadius: 28 * S, background: APP.green, fontSize: 16 * S, gap: 8 * S }}
+            >
+              <Icon d={MI.pause} size={24 * S} color="#fff" /> Pause
+            </span>
+            <span
+              className="flex flex-1 items-center justify-center font-bold text-white"
+              style={{ height: 56 * S, borderRadius: 28 * S, background: APP.panel, fontSize: 16 * S, gap: 8 * S }}
+            >
+              <Icon d={MI.stop} size={22 * S} color="#fff" /> Finish
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {offRoute && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 16 }}
+            transition={{ duration: 0.25 }}
+            className="absolute flex items-center text-white shadow-lg"
+            style={{
+              left: 16 * S,
+              right: 16 * S,
+              bottom: 330 * S,
+              background: APP.red,
+              borderRadius: 18 * S,
+              padding: `${12 * S}px ${14 * S}px`,
+              gap: 10 * S,
+              fontSize: 14 * S,
+              lineHeight: 1.35,
+            }}
+          >
+            <img src="/logo.svg" alt="" style={{ width: 22 * S, height: 22 * S, filter: 'brightness(0) invert(1)' }} />
+            <span>Off route warning! You are {Math.round(off)} m away from the trail.</span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
+  );
+}
+
+function PlaybackOverlay({ t, speed, onSpeed, unitSystem }) {
+  const sec = Math.round(t * 4.6 * 3600);
+  const km = TRAIL.distanceKm * t;
+  const gain = Math.max(0, TRAIL.profile[Math.floor(t * (TRAIL.profile.length - 1))] - TRAIL.profile[0]);
+  const shadow = '0 2px 4px rgba(0,0,0,0.55)';
+  return (
+    <>
+      <div className="absolute" style={{ top: 22, left: 16 * S }}>
+        <MapCircleButton size={44 * S} bg={APP.card}>
+          <Icon d={MI.chevronLeft} size={28 * S} color="#fff" />
+        </MapCircleButton>
+      </div>
+      <div className="absolute inset-x-0 text-center text-white" style={{ top: 22 + 42 * S }}>
+        <div className="flex items-center justify-center" style={{ gap: 8 * S }}>
+          <img src="/logo.svg" alt="" style={{ height: 26 * S, filter: 'brightness(0) invert(1)' }} />
+          <span style={{ fontFamily: 'Sora, sans-serif', fontSize: 26 * S, fontWeight: 800, letterSpacing: 0.5, textShadow: shadow }}>
+            Vereda
+          </span>
+        </div>
+        <p className="truncate" style={{ fontSize: 14 * S, fontWeight: 600, marginTop: 6 * S, padding: `0 ${16 * S}px`, textShadow: shadow }}>
+          {TRAIL.name} • {TRAIL.location}
+        </p>
+      </div>
+      <div className="absolute inset-x-0 bottom-0" style={{ padding: `${24 * S}px ${20 * S}px ${20 * S}px` }}>
+        <div className="flex justify-between text-center text-white">
+          {[
+            ['Time', formatElapsed(sec)],
+            ['Distance', `${distanceValue(km, unitSystem)} ${distUnit(unitSystem)}`],
+            ['Elevation Gain', `${elevationValue(gain, unitSystem)} ${elevUnit(unitSystem)}`],
+          ].map(([label, value]) => (
+            <div key={label} className="flex-1">
+              <p style={{ fontSize: 12 * S, fontWeight: 600, textShadow: shadow }}>{label}</p>
+              <p className="tabular-nums" style={{ fontSize: 24 * S, fontWeight: 700, marginTop: 4 * S, textShadow: shadow }}>
+                {value}
+              </p>
+            </div>
+          ))}
+        </div>
+        <div
+          className="flex items-center"
+          style={{ marginTop: 18 * S, height: 64 * S, borderRadius: 32 * S, background: APP.card, padding: `0 ${12 * S}px`, gap: 8 * S }}
+        >
+          <MapCircleButton size={44 * S} bg={APP.green}>
+            <Icon d={MI.pause} size={26 * S} color="#fff" />
+          </MapCircleButton>
+          <div className="relative flex-1" style={{ height: 4 * S, borderRadius: 4, background: 'rgba(158,158,158,0.3)', margin: `0 ${10 * S}px` }}>
+            <div className="absolute inset-y-0 left-0 rounded-full" style={{ width: `${t * 100}%`, background: APP.green }} />
+            <div
+              className="absolute top-1/2 rounded-full"
+              style={{ left: `${t * 100}%`, width: 14 * S, height: 14 * S, background: APP.green, transform: 'translate(-50%,-50%)' }}
+            />
+          </div>
+          <button
+            type="button"
+            onClick={onSpeed}
+            className="font-bold text-white"
+            style={{ fontSize: 16 * S, padding: `${14 * S}px ${12 * S}px` }}
+            aria-label="Change playback speed"
+          >
+            {speed}x
+          </button>
+        </div>
+      </div>
+    </>
   );
 }
 
 function PhoneScreen({ tab, unitSystem }) {
-  const { pts, d, project } = useProjectedRoute(TRAIL.line);
   const [t, setT] = useState(0);
   const [speed, setSpeed] = useState(1);
-  const tRef = useRef(0);
+  const clock = useRef({ t: 0, last: performance.now() });
 
   useEffect(() => {
-    tRef.current = 0;
+    clock.current = { t: 0, last: performance.now() };
     setT(0);
   }, [tab]);
 
-  useAnimationFrame((_, delta) => {
-    const dur = tab === 'playback' ? 9000 / speed : 12000;
-    tRef.current = (tRef.current + delta / dur) % 1;
-    setT(tRef.current);
-  });
+  const advance = () => {
+    const now = performance.now();
+    const c = clock.current;
+    const mult = tab === 'playback' ? speed : 1;
+    c.t = (c.t + ((now - c.last) / LOOP_MS[tab]) * mult) % 1;
+    c.last = now;
+    return c.t;
+  };
 
-  let pos = project(pointAlong(TRAIL.line, t));
-  // Safety demo: drift off the route in the middle of the loop.
-  const drift = tab === 'safety' ? Math.max(0, Math.sin(((t - 0.35) / 0.3) * Math.PI)) * (t > 0.35 && t < 0.65 ? 1 : 0) : 0;
-  pos = [pos[0] + drift * 26, pos[1] - drift * 10];
-  const offRoute = drift > 0.55;
+  useEffect(() => {
+    const id = setInterval(() => setT(advance()), 100);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tab, speed]);
 
-  const km = TRAIL.distanceKm * t;
-  const elev = TRAIL.profile[Math.floor(t * (TRAIL.profile.length - 1))] - TRAIL.profile[0];
-  const kcal = Math.round(t * 980);
-  const drawn = tab === 'playback' ? t : 1;
+  const getState = () => {
+    const now = advance();
+    return { t: now, offset: offRouteMetres(tab, now), mode: tab };
+  };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[#141a12]">
-      <TopoBackdrop />
-      <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full">
-        <path d={d} fill="none" stroke="#000" strokeOpacity="0.5" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={d} fill="none" stroke={TRAIL.color} strokeOpacity={tab === 'playback' ? 0.25 : 1} strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-        {tab === 'playback' && (
-          <path d={d} fill="none" stroke="#A8D17A" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" strokeDashoffset={1 - drawn} />
-        )}
-        <circle cx={pts[0][0]} cy={pts[0][1]} r="5" fill="#121212" stroke="#fff" strokeWidth="2" />
-        <circle cx={pos[0]} cy={pos[1]} r="13" fill={offRoute ? '#E5484D' : '#A8D17A'} opacity="0.25" />
-        <circle cx={pos[0]} cy={pos[1]} r="6" fill="#fff" stroke={offRoute ? '#E5484D' : '#5D7A44'} strokeWidth="3" />
-      </svg>
-
-      <div className="absolute top-3 inset-x-3 flex justify-between text-[10px] font-semibold">
-        <span className="glass rounded-full px-2.5 py-1 text-white">{tab === 'playback' ? '3D Replay' : 'Hike'}</span>
-        <span className="glass rounded-full px-2.5 py-1 text-neutral-300">{tab === 'safety' ? 'Hybrid · 3D' : 'Satellite'}</span>
-      </div>
-
-      <AnimatePresence>
-        {tab === 'safety' && offRoute && (
-          <motion.div
-            initial={{ y: -40, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            exit={{ y: -40, opacity: 0 }}
-            transition={{ duration: 0.3 }}
-            className="absolute top-11 inset-x-3 rounded-2xl bg-[#E5484D] px-3 py-2 text-[11px] font-semibold text-white flex items-center gap-2 shadow-lg"
-          >
-            <Volume2 className="h-3.5 w-3.5 animate-pulse" />
-            You are 52 m off the verified route
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      <div className="absolute bottom-0 inset-x-0 rounded-t-3xl bg-[#121212]/95 border-t border-white/10 px-4 pt-3 pb-4">
-        <div className="mx-auto mb-2 h-1 w-8 rounded-full bg-white/20" />
-        {tab === 'playback' ? (
-          <div className="space-y-2.5">
-            <div className="flex items-center justify-between text-[10px] text-neutral-400 tabular-nums">
-              <span>{formatDistance(km, unitSystem)}</span>
-              <span>{formatDistance(TRAIL.distanceKm, unitSystem)}</span>
-            </div>
-            <div className="relative h-1.5 rounded-full bg-white/10">
-              <div className="absolute inset-y-0 left-0 rounded-full bg-vereda-lime" style={{ width: `${t * 100}%` }} />
-              <div className="absolute top-1/2 h-3.5 w-3.5 -translate-y-1/2 -translate-x-1/2 rounded-full bg-white shadow" style={{ left: `${t * 100}%` }} />
-            </div>
-            <div className="flex items-center justify-between">
-              <div className="flex gap-1">
-                {[1, 2].map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    onClick={() => setSpeed(s)}
-                    className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${speed === s ? 'bg-white text-black' : 'bg-white/10 text-neutral-300'}`}
-                  >
-                    {s}x
-                  </button>
-                ))}
-              </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-vereda-green px-2.5 py-1 text-[10px] font-bold text-white">
-                <Share2 className="h-3 w-3" /> 9:16 Story
-              </span>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-2">
-            {[
-              ['Distance', formatDistance(km, unitSystem)],
-              ['Elev. gain', formatElevation(Math.max(0, elev), unitSystem)],
-              ['Speed', formatSpeed(3.2 + Math.sin(t * 20) * 0.4, unitSystem)],
-              ['Calories', `${kcal} kcal`],
-            ].map(([k, v]) => (
-              <div key={k}>
-                <p className="text-sm font-bold text-white tabular-nums">{v}</p>
-                <p className="text-[10px] text-neutral-500">{k}</p>
-              </div>
-            ))}
-            <div className="col-span-2 mt-1 flex gap-2">
-              <span className="flex-1 inline-flex items-center justify-center gap-1 rounded-full bg-white/10 py-1.5 text-[10px] font-bold text-white">
-                <Pause className="h-3 w-3" /> Pause
-              </span>
-              <span className="flex-1 inline-flex items-center justify-center rounded-full bg-[#E5484D] py-1.5 text-[10px] font-bold text-white">
-                SOS
-              </span>
-            </div>
-          </div>
-        )}
-      </div>
+    <div className="relative h-full w-full overflow-hidden bg-[#121212] font-[Roboto,Inter,sans-serif]">
+      <PhoneMap trail={TRAIL} getState={getState} />
+      {tab === 'playback' ? (
+        <PlaybackOverlay t={t} speed={speed} onSpeed={() => setSpeed((v) => (v === 1 ? 2 : 1))} unitSystem={unitSystem} />
+      ) : (
+        <NavigateOverlay mode={tab} t={t} unitSystem={unitSystem} />
+      )}
     </div>
   );
 }
@@ -254,18 +309,7 @@ export default function NavigationShowcase({ unitSystem }) {
             >
               <div className="absolute top-5 left-1/2 -translate-x-1/2 z-20 h-5 w-24 rounded-full bg-black" />
               <div className="h-full w-full rounded-[34px] overflow-hidden">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={active}
-                    initial={{ opacity: 0, scale: 1.04 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.98 }}
-                    transition={{ duration: 0.35 }}
-                    className="h-full w-full pt-6 bg-[#121212]"
-                  >
-                    <PhoneScreen tab={active} unitSystem={unitSystem} />
-                  </motion.div>
-                </AnimatePresence>
+                <PhoneScreen tab={active} unitSystem={unitSystem} />
               </div>
             </motion.div>
           </Reveal>
