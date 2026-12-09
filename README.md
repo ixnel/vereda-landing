@@ -6,10 +6,9 @@ Framer Motion, and MapLibre GL.
 ## Run it
 
 ```bash
-cd landing
 npm install
 npm run dev      # http://localhost:5173
-npm run build    # production build in landing/dist
+npm run build    # production build in dist/
 ```
 
 ## Sections
