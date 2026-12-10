@@ -1,4 +1,4 @@
-// GitHub Pages serves static files only, so give each page route its own
+// Static hosting only serves files, so give each page route its own
 // index.html (and a 404.html fallback). main.jsx picks the page from the URL.
 import { copyFile, mkdir } from 'node:fs/promises';
 
