@@ -7,6 +7,9 @@
 // snapshot, if present) is used instead.
 
 import { DIFFICULTY_COLORS } from '../utils/geo';
+import { parseGpx, thin, gainOf } from './gpx';
+
+export { parseGpx };
 
 const PROJECT_ID = 'vereda-fcc52';
 const API_KEY = 'AIzaSyDCO36jpbNJHNSBVA2wMU30bzA5k4pdFac';
@@ -58,24 +61,6 @@ function coordsFrom(raw) {
     .filter((p) => p && Number.isFinite(p[0]) && Number.isFinite(p[1]));
 }
 
-/** Parse <trkpt>/<rtept> from a GPX file into [lng, lat] plus elevations. */
-export function parseGpx(xml) {
-  const doc = new DOMParser().parseFromString(xml, 'application/xml');
-  let pts = [...doc.getElementsByTagName('trkpt')];
-  if (!pts.length) pts = [...doc.getElementsByTagName('rtept')];
-  const line = [];
-  const ele = [];
-  pts.forEach((p) => {
-    const lat = parseFloat(p.getAttribute('lat'));
-    const lon = parseFloat(p.getAttribute('lon'));
-    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
-    line.push([lon, lat]);
-    const e = p.getElementsByTagName('ele')[0];
-    ele.push(e ? parseFloat(e.textContent) : NaN);
-  });
-  return { line, ele: ele.every(Number.isFinite) ? ele : null };
-}
-
 function haversineKm(a, b) {
   const R = 6371;
   const toRad = (d) => (d * Math.PI) / 180;
@@ -91,13 +76,6 @@ export function lineLengthKm(line) {
   return d;
 }
 
-/** Thin a long GPS line to at most `max` points (keeps the ends). */
-function thin(arr, max) {
-  if (arr.length <= max) return arr;
-  const step = (arr.length - 1) / (max - 1);
-  return Array.from({ length: max }, (_, i) => arr[Math.round(i * step)]);
-}
-
 async function fetchGpx(url) {
   try {
     const res = await fetch(url);
@@ -108,28 +86,43 @@ async function fetchGpx(url) {
   }
 }
 
-async function toTrail(id, d) {
+// Firebase Storage doesn't send CORS headers by default, so the browser can't
+// read the GPX files directly. scripts/sync-trail-routes.mjs downloads them at
+// build time into /trail-routes.json; live GPX reads are only a fallback (they
+// work once the bucket has a CORS rule).
+async function fetchRouteSnapshot() {
+  try {
+    const res = await fetch('/trail-routes.json', { cache: 'no-cache' });
+    if (!res.ok) return {};
+    return (await res.json()) || {};
+  } catch (e) {
+    return {};
+  }
+}
+
+async function toTrail(id, d, routes) {
   let line = coordsFrom(d.routeCoordinates);
   let ele = null;
-  if (line.length < 2 && d.gpxUrl) {
+  const saved = routes[id];
+  if (line.length < 2 && saved?.line?.length >= 2) {
+    line = saved.line;
+    ele = saved.profile || null;
+  } else if (line.length < 2 && d.gpxUrl) {
     const gpx = await fetchGpx(d.gpxUrl);
     if (gpx) {
       line = gpx.line;
       ele = gpx.ele;
     }
-  } else if (d.gpxUrl) {
-    // Route came from routeCoordinates; still try the GPX for elevations.
-    const gpx = await fetchGpx(d.gpxUrl);
-    if (gpx && gpx.ele) ele = gpx.ele;
+  } else if (saved?.profile) {
+    ele = saved.profile;
   }
+  // Every section draws the route, so a trail with no route at all is skipped.
   if (line.length < 2) return null;
 
   const difficulty = ['Easy', 'Moderate', 'Hard'].find((x) => x.toLowerCase() === String(d.difficulty || '').toLowerCase()) || 'Moderate';
   const distanceKm = num(d.distanceKm) ?? num(d.distance) ?? lineLengthKm(line);
   const profile = ele && ele.length >= 2 ? thin(ele, 64) : null;
-  const gainFromProfile = ele
-    ? ele.reduce((g, e, i) => (i && e > ele[i - 1] ? g + (e - ele[i - 1]) : g), 0)
-    : null;
+  const gainFromProfile = saved?.gainM ?? gainOf(ele);
   const elevationM = num(d.elevationGainMeters) ?? num(d.elevation) ?? (gainFromProfile != null ? Math.round(gainFromProfile) : null);
 
   return {
@@ -221,7 +214,8 @@ export async function loadTrails() {
     docs = await fetchSnapshotDocs();
     source = 'snapshot';
   }
-  const trails = (await Promise.all(docs.map((d) => toTrail(d.id, d.data)))).filter(Boolean);
+  const routes = await fetchRouteSnapshot();
+  const trails = (await Promise.all(docs.map((d) => toTrail(d.id, d.data, routes)))).filter(Boolean);
   trails.sort((a, b) => a.name.localeCompare(b.name));
   return { trails, source };
 }
