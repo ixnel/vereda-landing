@@ -12,95 +12,7 @@ export const ZAMBOANGA_CENTER = { lng: 122.102, lat: 7.005 };
 export const TRAIL_CATEGORIES = ['All', 'Mountains', 'Waterfalls', 'Rivers'];
 export const TRAIL_DIFFICULTIES = ['All', 'Easy', 'Moderate', 'Hard'];
 
-export const EXPLORE_TRAILS = [
-  {
-    id: 'pasonanca-ridge',
-    name: 'Pasonanca Watershed Ridge',
-    location: 'Brgy. Pasonanca, Zamboanga City',
-    category: 'Mountains',
-    difficulty: 'Moderate',
-    distanceKm: 8.4,
-    elevationM: 612,
-    estTime: '3h 15m',
-    tempC: 24,
-    condition: 'Partly Cloudy',
-    hasExitLoop: true,
-    lat: 6.982,
-    lng: 122.072,
-    route: [
-      [6.968, 122.064],
-      [6.973, 122.067],
-      [6.978, 122.069],
-      [6.982, 122.072],
-      [6.987, 122.076],
-    ],
-  },
-  {
-    id: 'mt-pulumbato',
-    name: 'Mt. Pulumbato Summit Trail',
-    location: 'Brgy. Pasonanca, Zamboanga City',
-    category: 'Mountains',
-    difficulty: 'Hard',
-    distanceKm: 12.6,
-    elevationM: 845,
-    estTime: '4h 40m',
-    tempC: 22,
-    condition: 'Clear',
-    hasExitLoop: true,
-    lat: 6.995,
-    lng: 122.098,
-    route: [
-      [6.981, 122.088],
-      [6.986, 122.091],
-      [6.991, 122.095],
-      [6.995, 122.098],
-      [7.001, 122.103],
-    ],
-  },
-  {
-    id: 'merloquet-falls',
-    name: 'Merloquet Falls Trail',
-    location: 'Brgy. Sibulao, Zamboanga City',
-    category: 'Waterfalls',
-    difficulty: 'Easy',
-    distanceKm: 4.2,
-    elevationM: 215,
-    estTime: '1h 30m',
-    tempC: 26,
-    condition: 'Partly Cloudy',
-    hasExitLoop: false,
-    lat: 7.055,
-    lng: 122.145,
-    route: [
-      [7.046, 122.138],
-      [7.050, 122.141],
-      [7.053, 122.143],
-      [7.055, 122.145],
-    ],
-  },
-  {
-    id: 'dulian-river',
-    name: 'Dulian Falls & River Trek',
-    location: 'Brgy. Dulian, Zamboanga City',
-    category: 'Rivers',
-    difficulty: 'Moderate',
-    distanceKm: 6.8,
-    elevationM: 380,
-    estTime: '2h 35m',
-    tempC: 25,
-    condition: 'Light Breeze',
-    hasExitLoop: true,
-    lat: 7.018,
-    lng: 122.122,
-    route: [
-      [7.007, 122.114],
-      [7.011, 122.117],
-      [7.015, 122.119],
-      [7.018, 122.122],
-      [7.022, 122.126],
-    ],
-  },
-];
+// Trails come from the app's Firestore `trails` collection (see firebaseTrails.js).
 
 export const NAVIGATION_TABS = [
   {
@@ -144,7 +56,6 @@ export const NAVIGATION_TABS = [
 export const COMMUNITY_HIKES = [
   {
     id: 'hike-1',
-    trailId: 'pasonanca-ridge',
     title: 'Pasonanca Watershed Sunrise Dayhike',
     hostName: 'Ianel Toribio',
     activityType: 'Hike',
@@ -165,7 +76,6 @@ export const COMMUNITY_HIKES = [
   },
   {
     id: 'hike-2',
-    trailId: 'mt-pulumbato',
     title: 'Mt. Pulumbato Conditioning Trail Run',
     hostName: 'Lowel Guevara Jr.',
     activityType: 'Trail Run',
@@ -186,7 +96,6 @@ export const COMMUNITY_HIKES = [
   },
   {
     id: 'hike-3',
-    trailId: 'merloquet-falls',
     title: 'Merloquet Falls Beginner Community Trek',
     hostName: 'Mark Anthony Jimenez',
     activityType: 'Hike',

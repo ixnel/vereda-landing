@@ -4,13 +4,13 @@ import { ArrowRight, ChevronDown, WifiOff, ShieldCheck, Users } from 'lucide-rea
 import { GpsBadge, MetricsPanel } from './app/AppUi';
 import HeroMap from './HeroMap';
 import { EASE } from './Reveal';
-import { TRAILS } from '../utils/trails';
+import { featuredTrail } from '../utils/trails';
+import { useTrails } from '../data/TrailsContext';
 
 const HEADLINE = ['Find', 'your', 'trail.'];
 const HEADLINE_ACCENT = ['Stay', 'on', 'route', 'together.'];
 
-function LiveCard() {
-  const trail = TRAILS[0];
+function LiveCard({ trail }) {
   const [sec, setSec] = useState(0);
 
   useEffect(() => {
@@ -20,8 +20,8 @@ function LiveCard() {
 
   // Roughly 2.6 km/h on the climb, so the numbers look like a real hike.
   const progress = (sec % 900) / 900;
-  const km = 0.65 * progress;
-  const gain = Math.round(trail.elevationM * 0.18 * progress);
+  const km = trail ? 0.65 * progress : 0;
+  const gain = trail ? Math.round((trail.elevationM || 300) * 0.18 * progress) : 0;
 
   return (
     <motion.div
@@ -34,7 +34,7 @@ function LiveCard() {
         <GpsBadge scale={0.9} />
       </div>
       <div className="shadow-2xl shadow-black/60 rounded-[24px]">
-        <MetricsPanel routeName={trail.name} seconds={sec} km={km} gainM={gain} scale={0.9} />
+        <MetricsPanel routeName={trail ? trail.name : 'Select a Route'} seconds={sec} km={km} gainM={gain} scale={0.9} />
       </div>
       <p className="text-center text-[11px] text-neutral-400">Live Navigate screen, as it looks in the app</p>
     </motion.div>
@@ -42,6 +42,8 @@ function LiveCard() {
 }
 
 export default function HeroSection() {
+  const { trails } = useTrails();
+  const featured = featuredTrail(trails);
   const { scrollY } = useScroll();
   const textY = useTransform(scrollY, [0, 600], [0, -90]);
   const textOpacity = useTransform(scrollY, [0, 450], [1, 0]);
@@ -50,7 +52,7 @@ export default function HeroSection() {
   return (
     <section id="top" className="relative h-[100svh] min-h-[680px] overflow-hidden grain">
       <motion.div style={{ scale: mapScale }} className="absolute inset-0">
-        <HeroMap />
+        <HeroMap trails={trails} />
       </motion.div>
 
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#121212] via-[#121212]/60 to-transparent" />
@@ -157,7 +159,7 @@ export default function HeroSection() {
           </div>
 
           <div className="hidden lg:flex lg:col-span-5 justify-end pb-6">
-            <LiveCard />
+            <LiveCard trail={featured} />
           </div>
         </div>
       </motion.div>

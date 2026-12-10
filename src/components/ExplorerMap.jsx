@@ -4,13 +4,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Icon as AppIcon, MI, MapCircleButton } from './app/AppUi';
 import { APP } from '../utils/appTheme';
 import { buildStyle, setBaseStyle, enableTerrain, MAP_STYLES, prefersReducedMotion } from '../utils/mapStyle';
-import { TRAILS, trailFeature, featureCollection, addTrailLayers, sliceLine } from '../utils/trails';
+import { trailFeature, featureCollection, addTrailLayers, sliceLine } from '../utils/trails';
 import { boundsOf } from '../utils/geo';
 import { ZAMBOANGA_CENTER } from '../data/veredaData';
 
-const ALL_BOUNDS = boundsOf(TRAILS.flatMap((t) => t.line));
-
-export default function ExplorerMap({ visibleIds, selectedId, onSelect, children }) {
+export default function ExplorerMap({ trails, visibleIds, selectedId, onSelect, children }) {
   const containerRef = useRef(null);
   const mapRef = useRef(null);
   const markersRef = useRef({});
@@ -20,6 +18,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
   const [base, setBase] = useState('Standard');
   const [is3D, setIs3D] = useState(true);
   const [sheetOpen, setSheetOpen] = useState(false);
+  const [trailsDrawn, setTrailsDrawn] = useState(0);
   const onSelectRef = useRef(onSelect);
   onSelectRef.current = onSelect;
 
@@ -49,10 +48,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
       if (didSetup) return;
       didSetup = true;
       enableTerrain(map, true);
-      map.addSource('all-trails', {
-        type: 'geojson',
-        data: featureCollection(TRAILS.map((t) => trailFeature(t))),
-      });
+      map.addSource('all-trails', { type: 'geojson', data: featureCollection([]) });
       map.addLayer({
         id: 'all-trails-line',
         type: 'line',
@@ -67,22 +63,6 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
       map.on('mouseenter', 'all-trails-line', () => (map.getCanvas().style.cursor = 'pointer'));
       map.on('mouseleave', 'all-trails-line', () => (map.getCanvas().style.cursor = ''));
 
-      TRAILS.forEach((t) => {
-        const el = document.createElement('button');
-        el.type = 'button';
-        el.className = 'trail-marker';
-        el.style.setProperty('--c', APP.guide);
-        el.setAttribute('aria-label', `Show ${t.name}`);
-        el.innerHTML = '<span class="ring"></span><span class="dot"></span>';
-        el.addEventListener('click', (ev) => {
-          ev.stopPropagation();
-          onSelectRef.current?.(t.id);
-        });
-        markersRef.current[t.id] = {
-          el,
-          marker: new maplibregl.Marker({ element: el }).setLngLat(t.line[0]).addTo(map),
-        };
-      });
       setLoaded(true);
     };
     // 'style.load' fires as soon as layers can be added; 'load' waits for
@@ -98,6 +78,32 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
     };
   }, []);
 
+  // Draw the trails and trailhead markers once they arrive from Firebase.
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!loaded || !map) return;
+    map.getSource('all-trails').setData(featureCollection(trails.map((t) => trailFeature(t))));
+    Object.values(markersRef.current).forEach(({ marker }) => marker.remove());
+    markersRef.current = {};
+    trails.forEach((t) => {
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'trail-marker';
+      el.style.setProperty('--c', APP.guide);
+      el.setAttribute('aria-label', `Show ${t.name}`);
+      el.innerHTML = '<span class="ring"></span><span class="dot"></span>';
+      el.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        onSelectRef.current?.(t.id);
+      });
+      markersRef.current[t.id] = {
+        el,
+        marker: new maplibregl.Marker({ element: el }).setLngLat(t.line[0]).addTo(map),
+      };
+    });
+    setTrailsDrawn((n) => n + 1);
+  }, [trails, loaded]);
+
   // Filter visible trails.
   useEffect(() => {
     const map = mapRef.current;
@@ -106,7 +112,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
     Object.entries(markersRef.current).forEach(([id, { el }]) => {
       el.style.display = visibleIds.includes(id) ? '' : 'none';
     });
-  }, [visibleIds, loaded]);
+  }, [visibleIds, loaded, trailsDrawn]);
 
   // Select a trail: fly to it and draw the route.
   useEffect(() => {
@@ -114,7 +120,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
     if (!loaded || !map) return;
     Object.entries(markersRef.current).forEach(([id, { el }]) => el.classList.toggle('active', id === selectedId));
     cancelAnimationFrame(drawRaf.current);
-    const trail = TRAILS.find((t) => t.id === selectedId);
+    const trail = trails.find((t) => t.id === selectedId);
     const src = map.getSource('active-trail');
     if (!trail) {
       src.setData(featureCollection([]));
@@ -136,7 +142,7 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
     if (prefersReducedMotion()) src.setData(featureCollection([trailFeature(trail)]));
     else drawRaf.current = requestAnimationFrame(step);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedId, loaded]);
+  }, [selectedId, loaded, trailsDrawn]);
 
   const changeBase = (b) => {
     setBase(b);
@@ -153,7 +159,8 @@ export default function ExplorerMap({ visibleIds, selectedId, onSelect, children
   };
 
   const resetView = () => {
-    mapRef.current?.fitBounds(ALL_BOUNDS, { padding: 80, pitch: is3D ? 50 : 0, bearing: is3D ? -12 : 0, duration: 1600 });
+    if (!trails.length) return;
+    mapRef.current?.fitBounds(boundsOf(trails.flatMap((t) => t.line)), { padding: 80, pitch: is3D ? 50 : 0, bearing: is3D ? -12 : 0, duration: 1600 });
   };
 
   return (

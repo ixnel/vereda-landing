@@ -75,7 +75,8 @@ export default function CardMap({ trail }) {
       io.disconnect();
       map?.remove();
     };
-  }, [trail]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trail.id]);
 
   return <div ref={ref} className="absolute inset-0" />;
 }

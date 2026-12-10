@@ -1,13 +1,12 @@
-import { EXPLORE_TRAILS } from '../data/veredaData';
-import { smoothRoute, elevationProfile, DIFFICULTY_COLORS } from './geo';
 import { APP } from './appTheme';
 
-export const TRAILS = EXPLORE_TRAILS.map((t) => ({
-  ...t,
-  line: smoothRoute(t.route, t.id),
-  profile: elevationProfile(t.id, t.elevationM),
-  color: DIFFICULTY_COLORS[t.difficulty],
-}));
+/** The trail the hero and phone demo feature: one with photos and the most detailed route. */
+export function featuredTrail(trails) {
+  if (!trails.length) return null;
+  return [...trails].sort(
+    (a, b) => (b.imageUrls.length > 0) - (a.imageUrls.length > 0) || b.line.length - a.line.length
+  )[0];
+}
 
 export function trailFeature(trail, coords = trail.line) {
   return {

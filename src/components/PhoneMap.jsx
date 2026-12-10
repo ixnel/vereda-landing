@@ -87,7 +87,8 @@ export default function PhoneMap({ trail, getState }) {
       cancelAnimationFrame(raf);
       map.remove();
     };
-  }, [trail]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [trail.id]);
 
   return <div ref={ref} className="absolute inset-0 bg-[#1b2016]" />;
 }
