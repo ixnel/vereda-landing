@@ -8,7 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "sync-routes": "node scripts/sync-trail-routes.mjs",
-    "prebuild": "node scripts/sync-trail-routes.mjs"
+    "prebuild": "node scripts/sync-trail-routes.mjs",
+    "postbuild": "node scripts/postbuild.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",
