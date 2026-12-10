@@ -188,9 +188,12 @@ export default function FeatureGrid() {
                   <MochiChat />
                 </div>
                 <div className="sm:col-span-2 flex items-end justify-center">
+                  {/* The app's empty-state art (assets/images/empty_state_mascot.png), resized to WebP. */}
                   <motion.img
-                    src="/mochi_chat.png"
-                    alt="Mochi, the Vereda monkey mascot"
+                    src="/mochi_explorer.webp"
+                    alt="Mochi, the Vereda monkey mascot, looking through a magnifying glass"
+                    width="520"
+                    height="605"
                     loading="lazy"
                     initial={{ opacity: 0, y: 30, rotate: -6 }}
                     whileInView={{ opacity: 1, y: 0, rotate: 0 }}
