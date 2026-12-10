@@ -4,7 +4,7 @@ import { User, PenLine, MapPinned, UserCheck, Mountain } from 'lucide-react';
 import CardMap from './CardMap';
 import { WeatherPill } from './app/AppUi';
 import { APP } from '../utils/appTheme';
-import { TRAILS } from '../utils/trails';
+import { useTrails } from '../data/TrailsContext';
 import Reveal, { EASE } from './Reveal';
 import { COMMUNITY_HIKES, TRAIL_DIFFICULTIES } from '../data/veredaData';
 import { DIFFICULTY_COLORS } from '../utils/geo';
@@ -20,6 +20,7 @@ const STEPS = [
 export default function CommunitySection({ unitSystem = 'metric' }) {
   const [difficulty, setDifficulty] = useState('All');
   const [pendingIds, setPendingIds] = useState([]);
+  const { trails } = useTrails();
 
   const hikes = useMemo(
     () => COMMUNITY_HIKES.filter((h) => difficulty === 'All' || h.difficulty === difficulty),
@@ -89,8 +90,10 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
           <AnimatePresence mode="popLayout" initial={false}>
             {hikes.map((hike, idx) => {
               const pending = pendingIds.includes(hike.id);
-              const trail = TRAILS.find((t) => t.id === hike.trailId) || TRAILS[0];
-              const diffColor = DIFFICULTY_COLORS[hike.difficulty];
+              // Sample listings, each pinned to one of your real trails (the app titles a hike by its route).
+              const trail = trails.length ? trails[COMMUNITY_HIKES.indexOf(hike) % trails.length] : null;
+              const difficulty = trail ? trail.difficulty : hike.difficulty;
+              const diffColor = DIFFICULTY_COLORS[difficulty];
               const btn = hike.isHostedByMe
                 ? { label: 'Manage', bg: APP.pill }
                 : pending
@@ -111,10 +114,12 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
                 >
                   {/* Same layout as the app's community hike card. */}
                   <div className="relative h-[180px] overflow-hidden rounded-2xl bg-neutral-700">
-                    <CardMap trail={trail} />
-                    <span className="absolute left-3 top-3">
-                      <WeatherPill temp={formatTemp(trail.tempC, unitSystem)} condition={trail.condition} scale={0.9} />
-                    </span>
+                    {trail && <CardMap trail={trail} />}
+                    {trail?.tempC != null && (
+                      <span className="absolute left-3 top-3">
+                        <WeatherPill temp={formatTemp(trail.tempC, unitSystem)} condition={trail.condition} scale={0.9} />
+                      </span>
+                    )}
                     <span
                       className="absolute right-3 top-3 rounded-full px-4 py-2 text-[14px] font-bold"
                       style={{ background: APP.pill, color: hike.status === 'Open' ? APP.green : APP.red }}
@@ -126,9 +131,9 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
                   <div className="px-1 pt-4 pb-1">
                     <div className="flex items-start gap-2">
                       <div className="min-w-0 flex-1">
-                        <h3 className="truncate text-[18px] font-bold text-white">{hike.title}</h3>
+                        <h3 className="truncate text-[18px] font-bold text-white">{trail ? trail.name : hike.title}</h3>
                         <p className="mt-1 truncate text-[13px]" style={{ color: APP.muted }}>
-                          {hike.location}
+                          {trail ? trail.location : hike.location}
                         </p>
                       </div>
                       <div className="flex shrink-0 items-center gap-1.5">
@@ -150,7 +155,9 @@ export default function CommunitySection({ unitSystem = 'metric' }) {
                     </div>
                     <p className="mt-2 flex items-center gap-1.5 truncate text-xs font-medium" style={{ color: APP.muted }}>
                       <span className="h-3 w-3 shrink-0 rounded-full" style={{ background: diffColor }} />
-                      {hike.difficulty} • {formatDistance(hike.distanceKm, unitSystem)} • {formatElevation(hike.elevationGainM, unitSystem)} • {hike.estimatedTime}
+                      {trail
+                        ? `${difficulty} • ${formatDistance(trail.distanceKm, unitSystem)} • ${formatElevation(trail.elevationM, unitSystem)} • ${trail.estTime}`
+                        : `${difficulty} • ${formatDistance(hike.distanceKm, unitSystem)} • ${formatElevation(hike.elevationGainM, unitSystem)} • ${hike.estimatedTime}`}
                     </p>
                     <p className="mt-2 truncate text-xs" style={{ color: APP.muted }}>
                       {hike.date} · {hike.assemblyTime} · {hike.fees}

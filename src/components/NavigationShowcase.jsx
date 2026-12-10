@@ -4,7 +4,8 @@ import { Activity, ShieldAlert, PlayCircle, Check } from 'lucide-react';
 import Reveal, { EASE } from './Reveal';
 import { NAVIGATION_TABS } from '../data/veredaData';
 import PhoneMap from './PhoneMap';
-import { TRAILS } from '../utils/trails';
+import { featuredTrail } from '../utils/trails';
+import { useTrails } from '../data/TrailsContext';
 import { APP } from '../utils/appTheme';
 import {
   Icon,
@@ -20,7 +21,16 @@ import {
 } from './app/AppUi';
 
 const ICONS = { telemetry: Activity, safety: ShieldAlert, playback: PlayCircle };
-const TRAIL = TRAILS[1];
+
+/** Elevation gained after fraction t of the route (from the GPX profile if there is one). */
+function gainAt(trail, t) {
+  const p = trail.profile;
+  if (!p) return (trail.elevationM || 0) * t;
+  const end = Math.floor(t * (p.length - 1));
+  let g = 0;
+  for (let i = 1; i <= end; i++) if (p[i] > p[i - 1]) g += p[i] - p[i - 1];
+  return g;
+}
 const S = 0.66; // the app is laid out for ~390 px wide phones; the mockup screen is ~256 px
 
 const LOOP_MS = { telemetry: 16000, safety: 14000, playback: 10000 };
@@ -30,10 +40,10 @@ function offRouteMetres(mode, t) {
   return Math.sin(((t - 0.35) / 0.4) * Math.PI) * 62;
 }
 
-function NavigateOverlay({ mode, t, unitSystem }) {
-  const sec = Math.round(t * 4.6 * 3600 * 0.6);
-  const km = TRAIL.distanceKm * t;
-  const gain = Math.max(0, TRAIL.profile[Math.floor(t * (TRAIL.profile.length - 1))] - TRAIL.profile[0]);
+function NavigateOverlay({ trail, mode, t, unitSystem }) {
+  const km = trail.distanceKm * t;
+  const sec = Math.round((km / 2.8) * 3600);
+  const gain = gainAt(trail, t);
   const off = offRouteMetres(mode, t);
   const offRoute = off > 50;
   return (
@@ -65,7 +75,7 @@ function NavigateOverlay({ mode, t, unitSystem }) {
         </div>
 
         <div style={{ padding: `0 ${12 * S}px ${12 * S}px` }}>
-          <MetricsPanel routeName={TRAIL.name} seconds={sec} km={km} gainM={gain} unitSystem={unitSystem} scale={S} />
+          <MetricsPanel routeName={trail.name} seconds={sec} km={km} gainM={gain} unitSystem={unitSystem} scale={S} />
         </div>
 
         <div style={{ background: APP.bg, borderRadius: `${24 * S}px ${24 * S}px 0 0`, padding: `${10 * S}px ${16 * S}px ${20 * S}px` }}>
@@ -116,10 +126,10 @@ function NavigateOverlay({ mode, t, unitSystem }) {
   );
 }
 
-function PlaybackOverlay({ t, speed, onSpeed, unitSystem }) {
-  const sec = Math.round(t * 4.6 * 3600);
-  const km = TRAIL.distanceKm * t;
-  const gain = Math.max(0, TRAIL.profile[Math.floor(t * (TRAIL.profile.length - 1))] - TRAIL.profile[0]);
+function PlaybackOverlay({ trail, t, speed, onSpeed, unitSystem }) {
+  const km = trail.distanceKm * t;
+  const sec = Math.round((km / 2.8) * 3600);
+  const gain = gainAt(trail, t);
   const shadow = '0 2px 4px rgba(0,0,0,0.55)';
   return (
     <>
@@ -136,7 +146,7 @@ function PlaybackOverlay({ t, speed, onSpeed, unitSystem }) {
           </span>
         </div>
         <p className="truncate" style={{ fontSize: 14 * S, fontWeight: 600, marginTop: 6 * S, padding: `0 ${16 * S}px`, textShadow: shadow }}>
-          {TRAIL.name} • {TRAIL.location}
+          {trail.name} • {trail.location}
         </p>
       </div>
       <div className="absolute inset-x-0 bottom-0" style={{ padding: `${24 * S}px ${20 * S}px ${20 * S}px` }}>
@@ -183,7 +193,7 @@ function PlaybackOverlay({ t, speed, onSpeed, unitSystem }) {
   );
 }
 
-function PhoneScreen({ tab, unitSystem }) {
+function PhoneScreen({ trail, tab, unitSystem }) {
   const [t, setT] = useState(0);
   const [speed, setSpeed] = useState(1);
   const clock = useRef({ t: 0, last: performance.now() });
@@ -215,17 +225,19 @@ function PhoneScreen({ tab, unitSystem }) {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-[#121212] font-[Roboto,Inter,sans-serif]">
-      <PhoneMap trail={TRAIL} getState={getState} />
+      <PhoneMap trail={trail} getState={getState} />
       {tab === 'playback' ? (
-        <PlaybackOverlay t={t} speed={speed} onSpeed={() => setSpeed((v) => (v === 1 ? 2 : 1))} unitSystem={unitSystem} />
+        <PlaybackOverlay trail={trail} t={t} speed={speed} onSpeed={() => setSpeed((v) => (v === 1 ? 2 : 1))} unitSystem={unitSystem} />
       ) : (
-        <NavigateOverlay mode={tab} t={t} unitSystem={unitSystem} />
+        <NavigateOverlay trail={trail} mode={tab} t={t} unitSystem={unitSystem} />
       )}
     </div>
   );
 }
 
 export default function NavigationShowcase({ unitSystem }) {
+  const { trails } = useTrails();
+  const trail = featuredTrail(trails);
   const [active, setActive] = useState(NAVIGATION_TABS[0].id);
   const tab = NAVIGATION_TABS.find((t) => t.id === active);
 
@@ -309,7 +321,13 @@ export default function NavigationShowcase({ unitSystem }) {
             >
               <div className="absolute top-5 left-1/2 -translate-x-1/2 z-20 h-5 w-24 rounded-full bg-black" />
               <div className="h-full w-full rounded-[34px] overflow-hidden">
-                <PhoneScreen tab={active} unitSystem={unitSystem} />
+                {trail ? (
+                  <PhoneScreen trail={trail} tab={active} unitSystem={unitSystem} />
+                ) : (
+                  <div className="flex h-full items-center justify-center bg-[#121212]">
+                    <div className="h-8 w-8 animate-spin rounded-full border-2 border-vereda-green/30 border-t-vereda-green" />
+                  </div>
+                )}
               </div>
             </motion.div>
           </Reveal>

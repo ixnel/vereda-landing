@@ -6,7 +6,7 @@ import { Icon, MI, MapCircleButton, WeatherPill } from './app/AppUi';
 import ExplorerMap from './ExplorerMap';
 import ElevationProfile from './ElevationProfile';
 import Reveal, { EASE } from './Reveal';
-import { TRAILS } from '../utils/trails';
+import { useTrails } from '../data/TrailsContext';
 import { TRAIL_CATEGORIES, TRAIL_DIFFICULTIES } from '../data/veredaData';
 import { formatDistance, formatElevation, formatTemp } from '../utils/units';
 
@@ -59,17 +59,21 @@ function UnitToggle({ unitSystem, onChange }) {
 export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
   const [category, setCategory] = useState('All');
   const [difficulty, setDifficulty] = useState('All');
-  const [selectedId, setSelectedId] = useState(TRAILS[0].id);
+  const { trails, status } = useTrails();
+  const [selectedId, setSelectedId] = useState(null);
 
   const visible = useMemo(
     () =>
-      TRAILS.filter(
-        (t) => (category === 'All' || t.category === category) && (difficulty === 'All' || t.difficulty === difficulty)
+      trails.filter(
+        (t) =>
+          (category === 'All' || t.category.toLowerCase() === category.toLowerCase()) &&
+          (difficulty === 'All' || t.difficulty === difficulty)
       ),
-    [category, difficulty]
+    [trails, category, difficulty]
   );
   const visibleIds = useMemo(() => visible.map((t) => t.id), [visible]);
-  const selected = TRAILS.find((t) => t.id === selectedId && visibleIds.includes(t.id)) || null;
+  const selected =
+    visible.find((t) => t.id === selectedId) || (selectedId === null ? visible[0] : null) || null;
 
   return (
     <section id="trails" className="relative py-20 sm:py-28">
@@ -122,17 +126,29 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                       >
                         {/* Same layout as the app's Explore trail card (photo area uses its no-photo gradient). */}
                         <div
-                          className="relative h-[112px] overflow-hidden rounded-2xl"
+                          className="relative h-[140px] overflow-hidden rounded-2xl"
                           style={{ background: 'linear-gradient(90deg, #3B5B3B, #2E402E)' }}
                         >
-                          <svg viewBox="0 0 300 112" preserveAspectRatio="none" className="absolute inset-0 h-full w-full opacity-25" aria-hidden="true">
-                            {[0, 1, 2, 3, 4].map((i) => (
-                              <path key={i} d={`M0 ${90 - i * 16} Q 80 ${60 - i * 18}, 150 ${80 - i * 14} T 300 ${70 - i * 16}`} fill="none" stroke="#A5C88A" strokeWidth="1" />
-                            ))}
-                          </svg>
-                          <span className="absolute left-3 top-3">
-                            <WeatherPill temp={formatTemp(t.tempC, unitSystem)} condition={t.condition} scale={0.8} />
-                          </span>
+                          {t.imageUrls[0] && (
+                            <img
+                              src={t.imageUrls[0]}
+                              alt={t.name}
+                              loading="lazy"
+                              className="absolute inset-0 h-full w-full object-cover"
+                            />
+                          )}
+                          {t.imageUrls.length > 1 && (
+                            <span className="absolute inset-x-0 bottom-2 flex justify-center gap-1">
+                              {t.imageUrls.slice(0, 5).map((u, i) => (
+                                <span key={u} className="h-1.5 rounded-full" style={{ width: i === 0 ? 16 : 6, background: i === 0 ? '#fff' : 'rgba(255,255,255,0.6)' }} />
+                              ))}
+                            </span>
+                          )}
+                          {t.tempC != null && (
+                            <span className="absolute left-3 top-3">
+                              <WeatherPill temp={formatTemp(t.tempC, unitSystem)} condition={t.condition} scale={0.8} />
+                            </span>
+                          )}
                           <span className="absolute right-3 top-3 flex gap-2">
                             {[MI.download, MI.bookmark].map((d) => (
                               <MapCircleButton key={d} size={30} bg={APP.pill}>
@@ -156,16 +172,25 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                   );
                 })}
               </AnimatePresence>
-              {visible.length === 0 && (
+              {status === 'loading' &&
+                [0, 1, 2].map((i) => (
+                  <li key={i} className="h-[200px] animate-pulse rounded-[24px]" style={{ background: APP.card }} />
+                ))}
+              {status === 'error' && (
                 <li className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-neutral-400">
-                  No trails match these filters yet.
+                  Trails couldn&apos;t be loaded right now. Open the Vereda app to browse every verified route.
+                </li>
+              )}
+              {status !== 'loading' && status !== 'error' && visible.length === 0 && (
+                <li className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-neutral-400">
+                  {category === 'All' ? 'No trails yet.' : `No ${category} routes yet`}
                 </li>
               )}
             </motion.ul>
           </Reveal>
 
           <Reveal delay={0.1} y={40} blur={false} className="lg:col-span-8 order-1 lg:order-2">
-            <ExplorerMap visibleIds={visibleIds} selectedId={selected?.id} onSelect={setSelectedId}>
+            <ExplorerMap trails={trails} visibleIds={visibleIds} selectedId={selected?.id} onSelect={setSelectedId}>
               <AnimatePresence mode="wait">
                 {selected && (
                   <motion.div
@@ -177,13 +202,22 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                     className="absolute left-3 right-3 sm:right-auto bottom-3 sm:w-[360px] rounded-[24px] p-4 shadow-2xl shadow-black/50"
                     style={{ background: APP.card }}
                   >
-                    {/* Mirrors the app's trail detail sheet: title, location, 4 stats, elevation profile. */}
+                    {/* Mirrors the app's trail detail sheet: photos, title, location, 4 stats, elevation profile. */}
+                    {selected.imageUrls.length > 0 && (
+                      <div className="mb-3 hidden h-28 gap-2 overflow-hidden sm:flex">
+                        {selected.imageUrls.slice(0, 3).map((u) => (
+                          <img key={u} src={u} alt="" loading="lazy" className="h-full min-w-0 flex-1 rounded-2xl object-cover" />
+                        ))}
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <p className="truncate text-lg font-bold text-white">{selected.name}</p>
                         <p className="truncate text-[13px]" style={{ color: '#E0E0E0' }}>{selected.location}</p>
                       </div>
-                      <WeatherPill temp={formatTemp(selected.tempC, unitSystem)} condition={selected.condition} scale={0.8} />
+                      {selected.tempC != null && (
+                        <WeatherPill temp={formatTemp(selected.tempC, unitSystem)} condition={selected.condition} scale={0.8} />
+                      )}
                     </div>
                     <div className="mt-4 flex justify-between text-center">
                       {[
@@ -198,6 +232,7 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                         </div>
                       ))}
                     </div>
+                    {selected.profile && (
                     <div className="mt-3 hidden sm:block">
                       <ElevationProfile
                         id={`p-${selected.id}`}
@@ -207,6 +242,7 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                         height={84}
                       />
                     </div>
+                    )}
                     {selected.hasExitLoop && (
                       <p className="mt-2 inline-flex items-center gap-1.5 text-[11px]" style={{ color: APP.muted }}>
                         <RefreshCcw className="h-3 w-3" style={{ color: APP.guide }} /> Exit route available
@@ -217,7 +253,7 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
               </AnimatePresence>
             </ExplorerMap>
             <p className="mt-3 text-[11px] text-neutral-500">
-              Preview routes are illustrative. Admin-verified GPX routes are in the app.
+              Live from the Vereda trail catalog. Weather by Open-Meteo.
             </p>
           </Reveal>
         </div>
