@@ -52,14 +52,14 @@ export default function CtaSection() {
                 <motion.a
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
-                  href="#"
+                  href="/download"
                   className="group inline-flex items-center gap-2 rounded-full bg-white text-black text-sm font-semibold px-7 py-3.5"
                 >
                   Download APK for Android
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </motion.a>
                 <span className="inline-flex items-center gap-1.5 text-xs text-neutral-400">
-                  <Smartphone className="h-3.5 w-3.5" /> Android 8.0 or newer
+                  <Smartphone className="h-3.5 w-3.5" /> Android 8.0 or newer · 163 MB
                 </span>
               </div>
             </div>
