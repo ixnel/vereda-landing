@@ -71,7 +71,7 @@ export default function HeroSection() {
               transition={{ duration: 0.6, delay: 0.3, ease: EASE }}
               className="eyebrow"
             >
-              Zamboanga City · Android
+              Zamboanga City
             </motion.span>
 
             <h1 className="font-brand text-[42px] sm:text-6xl lg:text-7xl font-extrabold tracking-tight leading-[1.02]">
