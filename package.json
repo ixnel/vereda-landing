@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "sync-routes": "node scripts/sync-trail-routes.mjs",
+    "prebuild": "node scripts/sync-trail-routes.mjs"
   },
   "dependencies": {
     "framer-motion": "^11.18.2",
