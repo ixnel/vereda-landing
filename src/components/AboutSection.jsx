@@ -2,8 +2,18 @@ import React from 'react';
 import { motion } from 'framer-motion';
 import { MapPin, ShieldCheck, Users } from 'lucide-react';
 import { ABOUT_DATA } from '../data/veredaData';
+import { useTrails } from '../data/TrailsContext';
+import { APP } from '../utils/appTheme';
+
+// Initials avatars in the app's palette (brand green, guide route, recorded track, paused amber).
+const AVATAR_COLORS = [APP.green, '#1E5631', '#00509E', '#8A6A2A'];
+const initials = (name) => {
+  const words = name.split(/\s+/).filter((w) => /^[A-Z]/.test(w) && !/\.$/.test(w));
+  return (words[0][0] + (words.length > 1 ? words[words.length - 1][0] : '')).toUpperCase();
+};
 
 export default function AboutSection() {
+  const { trails } = useTrails();
   return (
     <section id="about" className="py-20 sm:py-28">
       <div className="max-w-6xl mx-auto px-5 sm:px-8 grid lg:grid-cols-12 gap-10 lg:gap-12 items-start">
@@ -62,44 +72,51 @@ export default function AboutSection() {
           whileInView={{ opacity: 1, x: 0 }}
           viewport={{ once: true, margin: '-80px' }}
           transition={{ duration: 0.5, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
-          className="lg:col-span-5 rounded-3xl border border-vereda-darkBorder bg-vereda-darkSurface p-6 sm:p-7 space-y-5"
+          className="lg:col-span-5 relative overflow-hidden rounded-3xl border border-vereda-darkBorder bg-vereda-darkSurface p-6 sm:p-7"
         >
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-vereda-lime">
-              Capstone Project · {ABOUT_DATA.date}
-            </p>
-            <p className="text-sm font-medium text-neutral-200 mt-1.5 leading-snug">
-              {ABOUT_DATA.institution}
-            </p>
+          <div className="pointer-events-none absolute -top-24 -right-20 h-56 w-56 rounded-full bg-vereda-green/20 blur-3xl" />
+
+          <div className="relative flex items-center gap-3">
+            <img src="/logo.svg" alt="" className="h-10 w-10" />
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-wider text-vereda-lime">The team</p>
+              <p className="text-lg font-bold text-white leading-tight">Made in Zamboanga City</p>
+            </div>
           </div>
 
-          <div className="border-t border-vereda-darkBorder pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400 mb-2.5">
-              Development Team
-            </p>
-            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {ABOUT_DATA.team.map((member, idx) => (
-                <motion.li
-                  key={member}
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  whileInView={{ opacity: 1, scale: 1 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: 0.15 + idx * 0.06, duration: 0.3 }}
-                  className="text-sm font-medium text-neutral-100 bg-vereda-dark border border-vereda-darkBorder rounded-xl px-3 py-2"
+          <ul className="relative mt-6 space-y-2.5">
+            {ABOUT_DATA.team.map((member, idx) => (
+              <motion.li
+                key={member}
+                initial={{ opacity: 0, x: 16 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: 0.15 + idx * 0.07, duration: 0.35 }}
+                whileHover={{ x: 4, transition: { duration: 0.15 } }}
+                className="flex items-center gap-3 rounded-2xl border border-vereda-darkBorder bg-vereda-dark px-3 py-2.5 hover:border-vereda-green/50 transition-colors"
+              >
+                <span
+                  className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-bold text-white"
+                  style={{ background: AVATAR_COLORS[idx % AVATAR_COLORS.length] }}
                 >
-                  {member}
-                </motion.li>
-              ))}
-            </ul>
-          </div>
+                  {initials(member)}
+                </span>
+                <span className="text-sm font-semibold text-neutral-100">{member}</span>
+              </motion.li>
+            ))}
+          </ul>
 
-          <div className="border-t border-vereda-darkBorder pt-4">
-            <p className="text-xs font-semibold uppercase tracking-wider text-neutral-400">
-              Project Adviser
-            </p>
-            <p className="text-sm font-semibold text-white mt-1">
-              {ABOUT_DATA.adviser}
-            </p>
+          <div className="relative mt-6 grid grid-cols-3 gap-2 border-t border-vereda-darkBorder pt-5 text-center">
+            {[
+              { value: trails.length ? String(trails.length) : '--', label: 'Verified trails' },
+              { value: '3', label: 'Trail types' },
+              { value: 'Android', label: 'Available on' },
+            ].map(({ value, label }) => (
+              <div key={label}>
+                <p className="text-lg font-bold text-white">{value}</p>
+                <p className="text-[11px] text-neutral-400">{label}</p>
+              </div>
+            ))}
           </div>
         </motion.div>
       </div>

@@ -121,10 +121,6 @@ export const ABOUT_DATA = {
   heading: 'Built for safer, connected hiking in Zamboanga City.',
   description:
     'VEREDA (A Mobile-Based Hiking Trail Navigation and Community Hike Coordination System) was created to replace fragmented screenshots, verbal directions, and scattered group posts with one unified Android platform for local hikers, trail runners, and organizers.',
-  institution:
-    'College of Information and Computing Science — Zamboanga Peninsula Polytechnic State University',
-  date: 'December 2026',
-  adviser: 'Ferdinand V. Andrade, MIT',
   team: [
     'Ianel E. Toribio',
     'Lowel S. Guevara Jr.',
