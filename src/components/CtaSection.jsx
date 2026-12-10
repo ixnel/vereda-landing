@@ -64,18 +64,18 @@ export default function CtaSection() {
               </div>
             </div>
             <div className="lg:col-span-4 flex justify-center">
-              {/* The app's animated Mochi mascot (mochi_mascot.gif, re-encoded as animated WebP: 2 MB instead of 12 MB). */}
+              {/* The app's onboarding art (assets/images/onboard_2.png), resized to WebP. */}
               <motion.img
-                src="/mochi.webp"
-                alt="Mochi, the Vereda hiking monkey"
-                width="440"
-                height="495"
+                src="/mochi_phone.webp"
+                alt="Mochi, the Vereda hiking monkey, holding a phone with Vereda's trail navigation"
+                width="760"
+                height="885"
                 loading="lazy"
                 initial={{ opacity: 0, y: 30, scale: 0.92 }}
                 whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true }}
                 transition={{ type: 'spring', stiffness: 110, damping: 14, delay: 0.2 }}
-                className="w-48 sm:w-64 h-auto drop-shadow-[0_30px_60px_rgba(0,0,0,0.5)]"
+                className="w-56 sm:w-72 h-auto drop-shadow-[0_30px_60px_rgba(0,0,0,0.5)]"
               />
             </div>
           </div>
