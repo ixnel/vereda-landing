@@ -15,7 +15,9 @@ const slopeClass = (g) => {
  * Elevation profile drawn like the app: slope-shaded bands that fade toward
  * the baseline, a white profile line, min/max on the right, km along the bottom.
  */
-export default function ElevationProfile({ values, totalKm, id = 'elev', height = 90, unitSystem = 'metric' }) {
+export default function ElevationProfile({ values, totalKm, id: rawId = 'elev', height = 90, unitSystem = 'metric' }) {
+  // SVG ids can't contain spaces (trail ids like "Lunawi Peak" do), or the mask silently breaks.
+  const id = String(rawId).replace(/[^A-Za-z0-9_-]/g, '_');
   const W = 300;
   const GUTTER = 40;
   const AXIS = 14;
