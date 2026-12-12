@@ -3,6 +3,8 @@ import { motion, useMotionTemplate, useMotionValue } from 'framer-motion';
 import { WifiOff, CloudSun, Siren, Award, BarChart3, Download } from 'lucide-react';
 import Reveal from './Reveal';
 import { APP } from '../utils/appTheme';
+import ElevationProfile from './ElevationProfile';
+import { useTrails } from '../data/TrailsContext';
 import { Icon, MI } from './app/AppUi';
 
 function SpotlightCard({ className = '', children }) {
@@ -153,6 +155,19 @@ function BadgeRow() {
   );
 }
 
+function ProfilePreview() {
+  // The trail with the biggest climb, drawn with the same slope colours as the app.
+  const { trails } = useTrails();
+  const t = trails.filter((x) => x.profile).sort((a, b) => b.elevationM - a.elevationM)[0];
+  if (!t) return <div className="mt-5 h-[104px] animate-pulse rounded-2xl bg-white/[0.04]" />;
+  return (
+    <div className="mt-5 rounded-2xl p-3" style={{ background: APP.bg }}>
+      <p className="mb-2 truncate text-[11px] font-semibold text-neutral-300">{t.name}</p>
+      <ElevationProfile id={`feat-${t.id}`} values={t.profile} totalKm={t.distanceKm} height={80} mono />
+    </div>
+  );
+}
+
 export default function FeatureGrid() {
   return (
     <section id="features" className="relative py-20 sm:py-28">
@@ -224,6 +239,7 @@ export default function FeatureGrid() {
               <p className="mt-2 text-sm text-neutral-400 leading-relaxed">
                 See every climb and descent before you go, with DEM-refined stats after you finish.
               </p>
+              <ProfilePreview />
             </SpotlightCard>
           </Reveal>
 
