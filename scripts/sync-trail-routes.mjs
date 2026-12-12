@@ -1,16 +1,19 @@
-// Downloads each trail's GPX route from Firebase Storage and saves it to
-// public/trail-routes.json, so the page can draw routes without the browser
-// reading Storage directly (the bucket sends no CORS headers).
-//
-// Runs automatically before `npm run build`. If the network is unavailable it
-// keeps the existing file and lets the build continue.
+// Build-time trail sync (runs before `npm run build`):
+// - public/trails.json: a copy of the Firestore `trails` collection. The page
+//   loads Firestore live and falls back to this copy if the read fails (for
+//   example if the public-read rule for /trails is ever reset).
+// - public/trail-routes.json: each trail's GPX route, because the browser
+//   can't read Firebase Storage directly (the bucket sends no CORS headers).
+// If Firestore or the network is unavailable, the existing files are kept.
 import { readFile, writeFile } from 'node:fs/promises';
 import { parseGpx, thin, gainOf } from '../src/data/gpx.js';
+import { fromFields } from '../src/data/firestoreValues.js';
 
 const PROJECT_ID = 'vereda-fcc52';
 const API_KEY = 'AIzaSyDCO36jpbNJHNSBVA2wMU30bzA5k4pdFac';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
 const OUT = new URL('../public/trail-routes.json', import.meta.url);
+const SNAPSHOT = new URL('../public/trails.json', import.meta.url);
 
 const round = (n, d) => Math.round(n * 10 ** d) / 10 ** d;
 
@@ -22,7 +25,8 @@ async function listTrails() {
     if (!res.ok) throw new Error(`Firestore answered ${res.status}`);
     const json = await res.json();
     for (const doc of json.documents || []) {
-      docs.push({ id: doc.name.split('/').pop(), gpxUrl: doc.fields?.gpxUrl?.stringValue });
+      const data = fromFields(doc.fields || {});
+      docs.push({ id: doc.name.split('/').pop(), gpxUrl: data.gpxUrl, data });
     }
     if (!json.nextPageToken) break;
     pageToken = json.nextPageToken;
@@ -37,6 +41,10 @@ async function main() {
   } catch {}
 
   const trails = await listTrails();
+  if (trails.length) {
+    await writeFile(SNAPSHOT, JSON.stringify(trails.map((t) => ({ id: t.id, ...t.data })), null, 1) + '\n');
+    console.log(`Saved ${trails.length} trails to public/trails.json`);
+  }
   const routes = {};
   for (const t of trails) {
     if (!t.gpxUrl) continue;
