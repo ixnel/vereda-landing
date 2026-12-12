@@ -21,7 +21,7 @@ function Chips({ options, value, onChange, label }) {
           aria-pressed={value === o}
           className={`chip ${
             value === o
-              ? 'border-vereda-lime/70 bg-vereda-green/25 text-white'
+              ? 'border-white/40 bg-white/10 text-white'
               : 'border-white/10 bg-white/[0.03] text-neutral-400 hover:text-white hover:border-white/25'
           }`}
         >
@@ -83,9 +83,7 @@ function PhotoCarousel({ trail }) {
       </AnimatePresence>
       <div className="absolute inset-0 bg-gradient-to-t from-[#1E1E1E] via-black/10 to-black/30" />
       <div className="absolute left-4 top-4 flex flex-wrap gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white backdrop-blur">
-          <span className="h-2 w-2 rounded-full" style={{ background: trail.color }} /> {trail.difficulty}
-        </span>
+        <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{trail.difficulty}</span>
         {trail.category && (
           <span className="rounded-full bg-black/50 px-3 py-1 text-xs font-semibold text-white backdrop-blur">{trail.category}</span>
         )}
@@ -136,8 +134,8 @@ function TrailDetail({ trail, unitSystem }) {
 
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 px-4 sm:px-5 pt-1">
         {stats.map(({ icon: I, label, value }) => (
-          <div key={label} className="rounded-2xl px-3 py-3" style={{ background: APP.pill }}>
-            <I className="h-4 w-4" style={{ color: APP.guide }} />
+          <div key={label} className="rounded-2xl border border-white/[0.06] px-3 py-3">
+            <I className="h-4 w-4 text-neutral-500" />
             <p className="mt-2 text-base font-bold text-white tabular-nums">{value}</p>
             <p className="text-[11px]" style={{ color: APP.muted }}>{label}</p>
           </div>
@@ -146,7 +144,7 @@ function TrailDetail({ trail, unitSystem }) {
 
       <div className="grid sm:grid-cols-2 gap-3 p-4 sm:p-5">
         <TrailRoute trail={trail} className="h-56 sm:h-auto sm:min-h-[220px]" />
-        <div className="flex flex-col rounded-[24px] p-4" style={{ background: '#181818' }}>
+        <div className="flex flex-col rounded-[24px] border border-white/[0.06] p-4">
           <div className="flex items-center justify-between">
             <p className="text-sm font-bold text-white">Elevation profile</p>
             {trail.tempC != null && (
@@ -161,6 +159,7 @@ function TrailDetail({ trail, unitSystem }) {
                 totalKm={trail.distanceKm}
                 unitSystem={unitSystem}
                 height={120}
+                mono
               />
             ) : (
               <p className="text-xs" style={{ color: APP.muted }}>Elevation data for this trail is coming soon.</p>
@@ -171,7 +170,7 @@ function TrailDetail({ trail, unitSystem }) {
           )}
           {trail.hasExitLoop && (
             <p className="mt-3 inline-flex items-center gap-1.5 text-[11px]" style={{ color: APP.muted }}>
-              <RefreshCcw className="h-3 w-3" style={{ color: APP.guide }} /> Separate exit route available in the app
+              <RefreshCcw className="h-3 w-3" /> Separate exit route available in the app
             </p>
           )}
         </div>
@@ -245,8 +244,8 @@ export default function TrailExplorer({ unitSystem, onUnitSystemChange }) {
                         aria-pressed={isSel}
                         className="flex w-full items-center gap-3 rounded-[20px] p-2.5 text-left transition-all hover:bg-white/[0.04]"
                         style={{
-                          background: isSel ? '#232a1f' : APP.card,
-                          boxShadow: isSel ? `0 0 0 2px ${APP.green}` : '0 0 0 1px rgba(255,255,255,0.04)',
+                          background: isSel ? '#262626' : APP.card,
+                          boxShadow: isSel ? '0 0 0 1.5px rgba(255,255,255,0.35)' : '0 0 0 1px rgba(255,255,255,0.04)',
                         }}
                       >
                         <span

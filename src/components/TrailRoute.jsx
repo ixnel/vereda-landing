@@ -36,11 +36,11 @@ export default function TrailRoute({ trail, className = '' }) {
   }, [trail]);
 
   return (
-    <div className={`relative overflow-hidden rounded-[24px] ${className}`} style={{ background: '#151a14' }}>
+    <div className={`relative overflow-hidden rounded-[24px] ${className}`} style={{ background: '#171717' }}>
       <svg viewBox={`0 0 ${W} ${H}`} className="absolute inset-0 h-full w-full" preserveAspectRatio="xMidYMid meet" aria-label={trail ? `Route of ${trail.name}` : 'Trail route'}>
         <defs>
           <pattern id="route-grid" width="20" height="20" patternUnits="userSpaceOnUse">
-            <path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,0.045)" strokeWidth="1" />
+            <path d="M20 0H0V20" fill="none" stroke="rgba(255,255,255,0.035)" strokeWidth="1" />
           </pattern>
           <radialGradient id="route-glow" cx="50%" cy="45%" r="65%">
             <stop offset="0%" stopColor="rgba(93,122,68,0.28)" />
@@ -53,15 +53,14 @@ export default function TrailRoute({ trail, className = '' }) {
           </pattern>
         </defs>
         <rect width={W} height={H} fill="url(#route-grid)" />
-        <rect width={W} height={H} fill="url(#route-glow)" />
 
         {geo && (
           <g key={trail.id}>
             <motion.path
               d={geo.d}
               fill="none"
-              stroke={APP.guideCasing}
-              strokeWidth="9"
+              stroke="rgba(0,0,0,0.55)"
+              strokeWidth="8"
               strokeLinecap="round"
               strokeLinejoin="round"
               initial={{ pathLength: 0 }}
@@ -71,21 +70,20 @@ export default function TrailRoute({ trail, className = '' }) {
             <motion.path
               d={geo.d}
               fill="none"
-              stroke={APP.guide}
-              strokeWidth="4.5"
+              stroke={APP.green}
+              strokeWidth="3.5"
               strokeLinecap="round"
               strokeLinejoin="round"
-              style={{ filter: 'drop-shadow(0 0 6px rgba(76,187,23,0.55))' }}
               initial={{ pathLength: 0 }}
               animate={{ pathLength: 1 }}
               transition={{ duration: 1.6, ease: [0.22, 1, 0.36, 1] }}
             />
             {/* Trailhead (start) and checkered finish, like the app's markers. */}
             <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 0.2, type: 'spring', stiffness: 300, damping: 18 }} style={{ transformOrigin: `${geo.start[0]}px ${geo.start[1]}px` }}>
-              <circle cx={geo.start[0]} cy={geo.start[1]} r="9" fill={APP.gpsOk} stroke="#fff" strokeWidth="3" />
+              <circle cx={geo.start[0]} cy={geo.start[1]} r="7" fill="#fff" stroke="#151515" strokeWidth="3" />
             </motion.g>
             <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 1.5, type: 'spring', stiffness: 300, damping: 18 }} style={{ transformOrigin: `${geo.end[0]}px ${geo.end[1]}px` }}>
-              <circle cx={geo.end[0]} cy={geo.end[1]} r="9" fill="url(#route-flag)" stroke="#fff" strokeWidth="2.5" />
+              <circle cx={geo.end[0]} cy={geo.end[1]} r="8" fill="url(#route-flag)" stroke="#fff" strokeWidth="2" />
             </motion.g>
 
             {/* Scale bar */}
@@ -107,10 +105,10 @@ export default function TrailRoute({ trail, className = '' }) {
 
       <div className="absolute left-3 top-3 flex flex-wrap gap-2 text-[11px] font-semibold">
         <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-white backdrop-blur">
-          <span className="h-2 w-2 rounded-full" style={{ background: APP.gpsOk }} /> Trailhead
+          <span className="h-2 w-2 rounded-full border-2 border-white" /> Trailhead
         </span>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-black/45 px-2.5 py-1 text-white backdrop-blur">
-          <span className="h-2 w-4 rounded-full" style={{ background: APP.guide }} /> GPX route
+          <span className="h-1 w-4 rounded-full" style={{ background: APP.green }} /> GPX route
         </span>
       </div>
     </div>

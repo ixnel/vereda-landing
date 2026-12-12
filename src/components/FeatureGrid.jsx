@@ -163,7 +163,7 @@ function ProfilePreview() {
   return (
     <div className="mt-5 rounded-2xl p-3" style={{ background: APP.bg }}>
       <p className="mb-2 truncate text-[11px] font-semibold text-neutral-300">{t.name}</p>
-      <ElevationProfile id={`feat-${t.id}`} values={t.profile} totalKm={t.distanceKm} height={80} />
+      <ElevationProfile id={`feat-${t.id}`} values={t.profile} totalKm={t.distanceKm} height={80} mono />
     </div>
   );
 }
