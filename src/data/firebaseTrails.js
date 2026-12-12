@@ -8,36 +8,13 @@
 
 import { DIFFICULTY_COLORS } from '../utils/geo';
 import { parseGpx, thin, gainOf } from './gpx';
+import { fromValue, fromFields } from './firestoreValues';
 
-export { parseGpx };
+export { parseGpx, fromValue };
 
 const PROJECT_ID = 'vereda-fcc52';
 const API_KEY = 'AIzaSyDCO36jpbNJHNSBVA2wMU30bzA5k4pdFac';
 const BASE = `https://firestore.googleapis.com/v1/projects/${PROJECT_ID}/databases/(default)/documents`;
-
-/** Firestore REST typed value -> plain JS. */
-export function fromValue(v) {
-  if (!v || typeof v !== 'object') return v;
-  if ('stringValue' in v) return v.stringValue;
-  if ('integerValue' in v) return Number(v.integerValue);
-  if ('doubleValue' in v) return v.doubleValue;
-  if ('booleanValue' in v) return v.booleanValue;
-  if ('nullValue' in v) return null;
-  if ('timestampValue' in v) return v.timestampValue;
-  if ('geoPointValue' in v) return { lat: v.geoPointValue.latitude ?? 0, lng: v.geoPointValue.longitude ?? 0 };
-  if ('arrayValue' in v) return (v.arrayValue.values || []).map(fromValue);
-  if ('mapValue' in v) return fromFields(v.mapValue.fields || {});
-  if ('referenceValue' in v) return v.referenceValue;
-  return null;
-}
-
-function fromFields(fields) {
-  const out = {};
-  Object.entries(fields).forEach(([k, val]) => {
-    out[k] = fromValue(val);
-  });
-  return out;
-}
 
 const num = (x) => {
   if (typeof x === 'number') return x;

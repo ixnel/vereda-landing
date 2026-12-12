@@ -1,0 +1,88 @@
+[
+ {
+  "id": "Lunawi Peak",
+  "name": "Lunawi Peak",
+  "exitGpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2FMountains%2FLunawi%20Peak%2FGpx%2FLunawi_Peak_Descending.gpx?alt=media&token=517b33b1-7307-4958-8798-b2264b11c53e",
+  "category": "Mountains",
+  "location": "Lanzones, Zamboanga City",
+  "gpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2FMountains%2FLunawi%20Peak%2FGpx%2FLunawi_Peak_Ascending.gpx?alt=media&token=73fa31ba-ace1-49ee-90e4-23609b56512d",
+  "estimatedTime": "2hrs 40m",
+  "elevation": "756 m",
+  "difficulty": "Moderate",
+  "imageUrls": [
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2FMountains%2FLunawi%20Peak%2FPhotos%2F9dccaa3e-b935-4988-bbde-3ed7a3bbe3f3.jpg?alt=media&token=0dee8c9c-d8d3-4f5f-b262-4fbd9e4c5c7b",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2FMountains%2FLunawi%20Peak%2FPhotos%2F830bdd93-56bb-4682-8cec-0c5fa3268e9a.jpg?alt=media&token=ab3b2846-c5ca-412c-bb5f-27e1ee2de631"
+  ],
+  "distance": "11.0 km",
+  "description": "A breathtaking mountain peak known for its scenic ridgelines, rolling hills, and sweeping panoramic views. The trail offers a rewarding climb through open landscapes and natural terrain, leading to a summit where visitors can enjoy stunning sunrises, cool mountain air, and picturesque vistas."
+ },
+ {
+  "id": "Papaya_Falls",
+  "category": "Waterfalls",
+  "difficulty": "Moderate",
+  "elevation": "574 m",
+  "name": "Papaya Falls",
+  "location": "Pamucutan, Zamboanga City",
+  "distance": "10.1 km",
+  "imageUrls": [
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Fpapaya_falls%2FPhotos%2F2ed81016-9e81-4f51-a3de-ee8f3c679ddf.jpg?alt=media&token=f2ce78d5-8fa5-4420-ad5a-18541b833c99"
+  ],
+  "description": "A serene waterfall nestled in Sitio Papaya, Barangay Pamucutan, Zamboanga City. Surrounded by lush greenery and natural rock formations, it offers crystal-clear waters that provide a refreshing retreat after a scenic hike. Its tranquil atmosphere, scenic landscapes, and unspoiled natural beauty make it an ideal destination for hiking, nature photography, swimming, and relaxation.",
+  "estimatedTime": "3hrs 30m",
+  "gpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Fpapaya_falls%2FGpx%2FPapaya_Falss_Ascending.gpx?alt=media&token=4a18b6ab-72b7-4071-a5d9-c8c573a5f4c1",
+  "exitGpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Fpapaya_falls%2FGpx%2FPapaya_Falls_Descending.gpx?alt=media&token=aa30e05b-0b29-4548-bb33-e528da8da77c"
+ },
+ {
+  "id": "dancing_grass_trail",
+  "difficulty": "Moderate",
+  "name": "Dancing Grass",
+  "gpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fdancinggrass_trail%2FDancing_Grass_ascent.gpx?alt=media&token=648b775a-55fd-4068-8f3f-ec650220867c",
+  "estimatedTime": "2hrs",
+  "distance": "5.84 km",
+  "imageUrls": [
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fdancinggrass_trail%2Fdg_1.jpg?alt=media&token=82691a2d-ddb2-4706-9c8c-15963ab01da1",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fdancinggrass_trail%2Fdg_2.jpg?alt=media&token=877a5831-a831-4331-b5b3-223b2527767b",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fdancinggrass_trail%2Fdg_3.jpg?alt=media&token=f5d10e36-4313-48f6-b5db-78749ecc646e"
+  ],
+  "location": "Lumayang, Zamboanga City",
+  "exitGpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fdancinggrass_trail%2Fdancing_grass_exit.gpx?alt=media&token=6a003055-bfad-44c0-934e-8d5a6eb5204e",
+  "category": "Mountains",
+  "elevation": "194 m",
+  "description": "Dancing Grass is a scenic grassland in Lumayang, Zamboanga City known for its rolling hills, panoramic views, and wind-swept landscapes."
+ },
+ {
+  "id": "kampana_trail",
+  "estimatedTime": "1hr",
+  "gpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fkampana_trail%2Fkampana_trail_ascent.gpx?alt=media&token=f72a14d8-cc7b-4b41-bf4a-d27c49b37e7a",
+  "distance": "3.7 km",
+  "exitGpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fkampana_trail%2Fkampana_exit_.gpx?alt=media&token=32a8ac84-7c36-4631-bb51-6ab340bfbc55",
+  "imageUrls": [
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fkampana_trail%2Fkampana_1.jpg?alt=media&token=346426cd-1a10-4ec7-869a-c3ccf610cfc1",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fkampana_trail%2Fkampana_2.png?alt=media&token=26ad9d8b-4f66-4b4c-a3b7-3683b51d4da4",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Fkampana_trail%2Fkampana_3.jpg?alt=media&token=04b9a9a6-0883-4d12-884b-a7c336a7ccc0"
+  ],
+  "description": "A scenic hiking trail known for its rolling grasslands, forested paths, and rewarding summit views. The trail features gentle to moderate ascents, making it suitable for both beginners and experienced hikers seeking a refreshing outdoor adventure. Reaching the summit rewards visitors with panoramic views of the surrounding landscape, making it an ideal destination for hiking, nature photography, sightseeing, and relaxation.",
+  "location": "Lumayang, Zamboanga City",
+  "name": "Kampana",
+  "category": "Mountains",
+  "difficulty": "Easy",
+  "elevation": "280 m"
+ },
+ {
+  "id": "lupirao_falls",
+  "name": "Lupirao Falls",
+  "location": "Pasonanca Natural Park, Zamboanga City",
+  "category": "Waterfalls",
+  "exitGpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Flupirao_falls%2FLUPIRAO_EXIT.gpx?alt=media&token=8c98b84c-5a57-4474-abc9-f0aa09deaacf",
+  "description": "A hidden waterfall nestled among dense forests and rugged rock formations. Its cascading waters, cool natural pools, and tranquil surroundings make it a refreshing destination for those seeking a quiet escape into nature.",
+  "imageUrls": [
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Flupirao_falls%2FIMG_20260708_233500_504%5B1%5D.jpg?alt=media&token=159ca528-4585-4bc9-8dc0-b9835624faff",
+   "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Flupirao_falls%2FIMG_20260708_233544_300%5B1%5D.jpg?alt=media&token=10590c6d-2c7a-4641-bf8c-6ce262b6b6cf"
+  ],
+  "estimatedTime": "1hr",
+  "distance": "2.40 km",
+  "difficulty": "Easy",
+  "elevation": "108 m",
+  "gpxUrl": "https://firebasestorage.googleapis.com/v0/b/vereda-fcc52.firebasestorage.app/o/trails%2Ffalls%2Flupirao_falls%2FLUPIRAO_FALLS.gpx?alt=media&token=ec8680e1-0d82-4c11-bcb4-9cac22bf72a0"
+ }
+]

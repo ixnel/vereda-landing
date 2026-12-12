@@ -62,6 +62,30 @@ export default function CtaSection() {
                   <Smartphone className="h-3.5 w-3.5" /> Android 8.0 or newer · 163 MB
                 </span>
               </div>
+              {/* On a computer, scan to get the APK straight onto your phone. */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: 0.25, ease: EASE }}
+                className="hidden lg:inline-flex items-center gap-4 rounded-2xl border border-white/10 bg-black/25 p-3 pr-5 backdrop-blur-sm"
+              >
+                <img
+                  src="/qr-download.svg"
+                  alt="QR code linking to veredaofficial.com/download"
+                  width="88"
+                  height="88"
+                  className="h-[88px] w-[88px] rounded-xl bg-white p-1.5"
+                />
+                <div className="text-left">
+                  <p className="text-sm font-semibold text-white">On a computer?</p>
+                  <p className="mt-0.5 text-xs text-neutral-400 leading-relaxed">
+                    Scan with your phone's camera
+                    <br />
+                    to download Vereda.
+                  </p>
+                </div>
+              </motion.div>
             </div>
             <div className="lg:col-span-4 flex justify-center">
               {/* The app's onboarding art (assets/images/onboard_2.png), resized to WebP. */}
